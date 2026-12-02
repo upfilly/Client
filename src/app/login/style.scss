@@ -28,10 +28,12 @@ form.centerLogin {
 }
 .btn-primary.loginclass:hover { transform: translateY(-1px); box-shadow: 0 6px 12px -2px rgba(28, 48, 109, 0.25); background: linear-gradient(135deg, #122152 0%, #1c306d 100%); }
 
-.btn-outline-white { background: #ffffff; border: 1px solid #e2e8f0; color: #0f172a; border-radius: 8px; height: 44px; font-weight: 600; font-size: 14px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; transition: all 0.2s ease; margin-bottom: 12px; }
+form.centerLogin .btn.btn-outline-white,
+.btn-outline-white { background: #ffffff; border: 1px solid #e2e8f0; color: #0f172a; border-radius: 8px; height: 42px; font-weight: 600; font-size: 14px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s ease; margin-bottom: 10px; }
+form.centerLogin .btn.btn-outline-white:hover,
 .btn-outline-white:hover { background: #f8fafc; border-color: #cbd5e1; }
 
-.or.orbx { position: relative; text-align: center; color: #64748b; font-size: 13px; font-weight: 500; margin: 24px 0; text-transform: uppercase; letter-spacing: 0.5px; }
+.or.orbx { position: relative; text-align: center; color: #64748b; font-size: 13px; font-weight: 500; margin: 14px 0 !important; text-transform: uppercase; letter-spacing: 0.5px; }
 .or.orbx::before { content: ""; display: block; height: 1px; width: 40%; position: absolute; left: 0; top: 50%; background-color: #e2e8f0; }
 .or.orbx::after { content: ""; display: block; height: 1px; width: 40%; position: absolute; right: 0; top: 50%; background-color: #e2e8f0; }
 
@@ -42,7 +44,8 @@ form.centerLogin {
 .inputWrapper i { position: absolute; right: 16px; top: 14px; color: #94a3b8; cursor: pointer; transition: color 0.2s ease; }
 .inputWrapper i:hover { color: #475569; }
 
-.account_ptag { font-size: 14px; color: #64748b; margin-top: 24px; margin-bottom: 12px; border-top: 1px solid #e2e8f0; padding-top: 24px; }
+.account_ptag { font-size: 14px; color: #64748b; margin-top: 14px !important; margin-bottom: 10px !important; border-top: 1px solid #e2e8f0; padding-top: 14px !important; }
 .forbx { font-size: 13px; font-weight: 500; color: #475569; }
 
-svg.google_right, svg.facebook_right { position: relative; left: auto; top: auto; }
+svg.google_right { position: relative; left: auto; top: auto; width: 18px; height: 18px; flex-shrink: 0; }
+svg.facebook_right { position: relative; left: auto; top: auto; width: 11px; height: 18px; flex-shrink: 0; }

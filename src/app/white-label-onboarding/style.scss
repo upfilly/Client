@@ -4,7 +4,8 @@
 
 .wl-onboarding-wrapper {
   min-height: 100vh;
-  background-color: #f8fafc; /* Light gray background, typical for SaaS */
+  background-color: #f8fafc;
+  /* Light gray background, typical for SaaS */
   color: #0f172a;
   padding: 60px 20px;
   display: flex;
@@ -121,9 +122,11 @@
           color: #1c306d;
           box-shadow: 0 0 0 4px rgba(28, 48, 109, 0.1);
         }
+
         .wl-step-number {
           color: #1c306d;
         }
+
         .wl-step-title {
           color: #0f172a;
         }
@@ -135,9 +138,11 @@
           border-color: #1c306d;
           color: #ffffff;
         }
+
         .wl-step-connector {
           background: #1c306d;
         }
+
         .wl-step-title {
           color: #0f172a;
         }
@@ -166,7 +171,7 @@
     gap: 24px;
 
     .full-width,
-    & > .full-width {
+    &>.full-width {
       grid-column: span 2;
       width: 100%;
     }
@@ -288,7 +293,7 @@
         display: flex;
         align-items: flex-start;
         cursor: pointer;
-        
+
         input[type="checkbox"] {
           margin-top: 2px;
           margin-right: 12px;
@@ -310,13 +315,13 @@
     .domain-input-group {
       display: flex;
       align-items: stretch;
-      
+
       input {
         border-top-right-radius: 0 !important;
         border-bottom-right-radius: 0 !important;
         border-right: 0 !important;
         flex: 1;
-        
+
         &:focus {
           position: relative;
           z-index: 2;
@@ -369,7 +374,7 @@
           background: #ffffff;
           border-color: #cbd5e1;
           color: #1c306d;
-          box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
         }
       }
     }
@@ -427,6 +432,7 @@
       background: #eff6ff;
       border: 1px solid #bfdbfe;
       color: #1e3a8a;
+
       svg {
         color: #2563eb;
       }
@@ -597,7 +603,7 @@
         background: #ffffff;
         border: 1px solid #cbd5e1;
         color: #475569;
-        box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 
         &:hover {
           background: #f1f5f9;
@@ -666,6 +672,7 @@
 }
 
 .form-group.has-error {
+
   input[type="text"],
   input[type="email"],
   input[type="password"],
@@ -674,10 +681,12 @@
   select {
     border-color: #ef4444 !important;
   }
+
   .checkbox-text {
     color: #ef4444;
   }
 }
+
 .error-msg {
   color: #ef4444;
   font-size: 12px;
@@ -721,6 +730,7 @@
         color: #15803d;
         font-weight: 700;
       }
+
       .plan-name-price {
         font-size: 15px;
         font-weight: 700;
@@ -741,6 +751,7 @@
     color: #1c306d;
     text-decoration: underline;
     cursor: pointer;
+
     &:hover {
       color: #2563eb;
     }
@@ -778,6 +789,7 @@
       color: #14532d;
       margin: 0 0 4px 0;
     }
+
     p {
       font-size: 13.5px;
       color: #166534;
@@ -799,10 +811,12 @@
     color: #16a34a;
     font-weight: 600;
   }
+
   &.taken {
     color: #ef4444;
     font-weight: 500;
   }
+
   &.checking {
     color: #64748b;
     font-weight: 500;
@@ -845,4 +859,8 @@
       color: #0f172a;
     }
   }
+}
+
+.wl-onboarding-wrapper .onboarding-form-grid .checkbox-group .checkbox-label span {
+  text-transform: math-auto;
 }

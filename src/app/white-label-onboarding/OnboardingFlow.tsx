@@ -177,7 +177,7 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
             }
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     }
 
     // Prefill user details if already logged into an account
@@ -216,7 +216,7 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
             whitelabelType: matched.whitelabelType || matched.type || 'merchant'
           });
         }
-      }).catch(() => {});
+      }).catch(() => { });
     }
   }, [selectedPlanId]);
 
@@ -929,7 +929,7 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
                 name="state"
                 value={formData.white_label_address.state}
                 onChange={handleAddressChange}
-                placeholder="State or Region"
+                placeholder="State or Province"
               />
             </div>
 
@@ -1108,7 +1108,7 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
             </div>
 
             <div className="form-group full-width">
-              <label>Stripe Publishable Key</label>
+              <label>Stripe Publishable Key <span className="req">*</span></label>
               <div className="input-with-icon">
                 <LuLock className="input-icon" />
                 <input
@@ -1306,8 +1306,8 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
                 {isSubmitting
                   ? 'Processing...'
                   : selectedPlanInfo.amount === 0
-                  ? 'Activate Free Plan & Continue'
-                  : 'Continue to Payment'}{' '}
+                    ? 'Activate Free Plan & Continue'
+                    : 'Continue to Payment'}{' '}
                 <LuChevronRight />
               </button>
             )}
