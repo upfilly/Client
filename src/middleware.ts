@@ -18,8 +18,8 @@ export function middleware(req: NextRequest) {
   const rawHostname = req.nextUrl.hostname || req.headers.get('host') || '';
   const currentHost = rawHostname.replace(/:\d+$/, '').replace(/^\[|\]$/g, '').toLowerCase();
 
-  const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'upfilly.com';
-  const RESERVED_HOSTS = ['upfilly.com', 'www.upfilly.com', 'localhost', '127.0.0.1', '::1', '0.0.0.0'];
+  const ROOT_DOMAIN = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'inonecall.org';
+  const RESERVED_HOSTS = ['inonecall.org', 'www.inonecall.org', 'upfilly.com', 'www.upfilly.com', 'localhost', '127.0.0.1', '::1', '0.0.0.0'];
 
   let tenantSubdomain: string | null = null;
 
@@ -36,7 +36,7 @@ export function middleware(req: NextRequest) {
         tenantSubdomain = sub;
       }
     }
-    // Case 2: Production subdomain (e.g. "brand.upfilly.com")
+    // Case 2: Production subdomain (e.g. "brand.inonecall.org")
     else if (currentHost.endsWith(`.${ROOT_DOMAIN}`)) {
       const sub = currentHost.replace(`.${ROOT_DOMAIN}`, '');
       if (sub && !['www', 'api', 'admin', 'app', 'mail', 'cname', 'staging', 'chat', 'script', 'store'].includes(sub)) {

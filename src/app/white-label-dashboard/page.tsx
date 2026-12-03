@@ -29,7 +29,7 @@ export default function WhiteLabelDashboard() {
     legalCompanyName: 'My Brand Enterprise',
     tradingName: 'MyBrand',
     billingEmail: 'admin@mybrand.com',
-    cnameTarget: 'cname.upfilly.com',
+    cnameTarget: 'cname.inonecall.org',
     sslStatus: 'active',
     dnsStatus: 'verified',
     planName: 'White Label Growth Plan',
@@ -346,7 +346,7 @@ export default function WhiteLabelDashboard() {
               <div className="tenant-meta">
                 <span className="domain-pill">
                   <LuGlobe size={14} />
-                  https://{tenantConfig.subdomainSlug || 'mybrand'}.upfilly.com
+                  https://{tenantConfig.subdomainSlug || 'mybrand'}.inonecall.org
                 </span>
                 <span className="status-pill active">
                   <LuShieldCheck size={14} />
@@ -361,7 +361,7 @@ export default function WhiteLabelDashboard() {
 
             <div className="banner-actions">
               <a
-                href={`https://${tenantConfig.subdomainSlug || 'mybrand'}.upfilly.com`}
+                href={`https://${tenantConfig.subdomainSlug || 'mybrand'}.inonecall.org`}
                 target="_blank"
                 rel="noreferrer"
                 className="btn-wl-primary"
@@ -370,7 +370,7 @@ export default function WhiteLabelDashboard() {
               </a>
               <button
                 className="btn-wl-outline"
-                onClick={() => copyToClipboard(`https://${tenantConfig.subdomainSlug || 'mybrand'}.upfilly.com`, 'Subdomain URL')}
+                onClick={() => copyToClipboard(`https://${tenantConfig.subdomainSlug || 'mybrand'}.inonecall.org`, 'Subdomain URL')}
               >
                 <LuCopy /> Copy Link
               </button>
@@ -437,7 +437,7 @@ export default function WhiteLabelDashboard() {
                   <div className="dns-status-banner">
                     <div className="status-item">
                       <span className="lbl">Subdomain Slug:</span>
-                      <span className="val font-mono">{tenantConfig.subdomainSlug}.upfilly.com</span>
+                      <span className="val font-mono">{tenantConfig.subdomainSlug}.inonecall.org</span>
                     </div>
                     <div className="status-item">
                       <span className="lbl">Custom Domain:</span>
@@ -483,7 +483,7 @@ export default function WhiteLabelDashboard() {
                         placeholder="yourbrand"
                         pattern="[a-z0-9-]+"
                       />
-                      <span className="domain-suffix">.upfilly.com</span>
+                      <span className="domain-suffix">.inonecall.org</span>
                     </div>
                     <small className="field-hint">Lowercase a-z, 0-9, hyphen. 3-30 chars.</small>
                   </div>
@@ -515,7 +515,7 @@ export default function WhiteLabelDashboard() {
                           <button
                             type="button"
                             className="btn-copy-sm"
-                            onClick={() => copyToClipboard('cname.upfilly.com', 'CNAME Target')}
+                            onClick={() => copyToClipboard('cname.inonecall.org', 'CNAME Target')}
                             style={{ background: '#ffffff', border: '1px solid #93c5fd', color: '#1d4ed8', fontSize: '12px', padding: '4px 12px', borderRadius: '6px', cursor: 'pointer', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                           >
                             <LuCopy size={12} /> Copy Target
@@ -532,7 +532,7 @@ export default function WhiteLabelDashboard() {
                           </div>
                           <div className="dns-row" style={{ display: 'grid', gridTemplateColumns: '120px 1fr', alignItems: 'center', fontSize: '13px' }}>
                             <span className="col-lbl" style={{ color: '#64748b', fontWeight: 600 }}>Points To / Value</span>
-                            <span className="col-val font-mono" style={{ fontFamily: 'monospace', color: '#0f172a' }}>cname.upfilly.com</span>
+                            <span className="col-val font-mono" style={{ fontFamily: 'monospace', color: '#0f172a' }}>cname.inonecall.org</span>
                           </div>
                         </div>
                       </div>
@@ -749,7 +749,7 @@ export default function WhiteLabelDashboard() {
                   <li>
                     <span className="dot green"></span>
                     <div className="activity-detail">
-                      <strong>Custom Sub-domain Provisioned:</strong> https://{tenantConfig.subdomainSlug}.upfilly.com is live and active.
+                      <strong>Custom Sub-domain Provisioned:</strong> https://{tenantConfig.subdomainSlug}.inonecall.org is live and active.
                       <small>2 hours ago</small>
                     </div>
                   </li>

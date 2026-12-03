@@ -35,8 +35,12 @@ export const getTenantDomain = () => {
 export const buildTenantSubdomainUrl = (subdomain, path = '/white-label-dashboard', options = {}) => {
     if (typeof window === 'undefined') return path;
     let cleanSubdomain = (subdomain || '').trim().toLowerCase();
-    const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'upfilly.com';
-    cleanSubdomain = cleanSubdomain.replace(new RegExp(`\\.?${rootDomain}$`, 'i'), '').replace(/\.?localhost$/i, '');
+    const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'inonecall.org';
+    cleanSubdomain = cleanSubdomain
+        .replace(new RegExp(`\\.?${rootDomain}$`, 'i'), '')
+        .replace(/\.?upfilly\.com$/i, '')
+        .replace(/\.?inonecall\.org$/i, '')
+        .replace(/\.?localhost$/i, '');
     if (!cleanSubdomain) return path;
 
     const host = window.location.hostname.toLowerCase();

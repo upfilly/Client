@@ -5,6 +5,7 @@ import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import Layout from '../components/global/layout/index';
 import ApiClient from '@/methods/api/apiClient';
 import crendentialModel from '@/models/credential.model';
+import environment from '@/environment';
 import { buildTenantSubdomainUrl } from '@/methods/auth';
 import { toast } from 'react-toastify';
 import {
@@ -81,6 +82,21 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
     fqdn: ''
   });
   const debounceTimerRef = useRef<any>(null);
+
+  // Address autocomplete state
+  const [addressSuggestions, setAddressSuggestions] = useState<Array<{
+    id: string;
+    description: string;
+    source: 'google' | 'photon';
+    placeId?: string;
+    raw?: any;
+  }>>([]);
+  const [isSearchingAddress, setIsSearchingAddress] = useState(false);
+  const [activeAddressField, setActiveAddressField] = useState<'line1' | 'line2' | null>(null);
+  const addressTimerRef = useRef<any>(null);
+  const addressWrapperRef = useRef<HTMLDivElement>(null);
+  const addressLine2WrapperRef = useRef<HTMLDivElement>(null);
+  const googlePlacesFailedRef = useRef<boolean>(false);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -254,8 +270,8 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
     if (saved.subdomain) {
       setSubdomainCheck({
         status: 'available',
-        message: `Domain configured: ${saved.subdomain}.upfilly.com`,
-        fqdn: `${saved.subdomain}.upfilly.com`
+        message: `Domain configured: ${saved.subdomain}.inonecall.org`,
+        fqdn: `${saved.subdomain}.inonecall.org`
       });
     }
   };
@@ -267,6 +283,32 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
       .match(
         /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|.(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
       );
+  };
+
+  const getPasswordChecks = (pwd: string) => ({
+    minLength: pwd.length >= 10,
+    hasUpper: /[A-Z]/.test(pwd),
+    hasLower: /[a-z]/.test(pwd),
+    hasNumber: /[0-9]/.test(pwd),
+    hasSpecial: /[^A-Za-z0-9\s]/.test(pwd),
+    noSpaces: !/\s/.test(pwd)
+  });
+
+  const validateStrongPassword = (pwd: string): string | null => {
+    const checks = getPasswordChecks(pwd);
+    if (!checks.noSpaces) {
+      return 'Password cannot contain spaces';
+    }
+    const missing: string[] = [];
+    if (!checks.minLength) missing.push('at least 10 characters');
+    if (!checks.hasUpper) missing.push('1 uppercase letter');
+    if (!checks.hasLower) missing.push('1 lowercase letter');
+    if (!checks.hasNumber) missing.push('1 number');
+    if (!checks.hasSpecial) missing.push('1 special character');
+    if (missing.length > 0) {
+      return `Password must include ${missing.join(', ')}`;
+    }
+    return null;
   };
 
   const validateURL = (url: string) => {
@@ -310,9 +352,12 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
       }
 
       requireField('password', formData.password, 'Password is required');
-      if (formData.password && formData.password.length < 10) {
-        newErrors.password = 'Password must be at least 10 characters long';
-        isValid = false;
+      if (formData.password) {
+        const pwdError = validateStrongPassword(formData.password);
+        if (pwdError) {
+          newErrors.password = pwdError;
+          isValid = false;
+        }
       }
 
       if (planType === 'network') {
@@ -409,6 +454,282 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
     if (errors[name]) setErrors(prev => ({ ...prev, [name]: '' }));
   };
 
+  // Load Google Maps Places script when Step B is active & close address dropdown on outside click
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      const inLine1 = addressWrapperRef.current?.contains(target);
+      const inLine2 = addressLine2WrapperRef.current?.contains(target);
+      if (!inLine1 && !inLine2) {
+        setActiveAddressField(null);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    if (currentStep !== 1 || typeof window === 'undefined') return;
+    const prevAuthFailure = (window as any).gm_authFailure;
+    (window as any).gm_authFailure = () => {
+      googlePlacesFailedRef.current = true;
+      if (typeof prevAuthFailure === 'function') prevAuthFailure();
+    };
+    if ((window as any).google?.maps?.places) return;
+    if (document.getElementById('google-maps-places-script')) return;
+    const apiKey = environment?.map_api_key;
+    if (!apiKey) {
+      googlePlacesFailedRef.current = true;
+      return;
+    }
+    const script = document.createElement('script');
+    script.id = 'google-maps-places-script';
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places`;
+    script.async = true;
+    script.defer = true;
+    script.onerror = () => {
+      googlePlacesFailedRef.current = true;
+    };
+    document.body.appendChild(script);
+  }, [currentStep]);
+
+  const fetchWithTimeout = async (url: string, timeoutMs = 4500) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const resp = await fetch(url, { signal: controller.signal });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      return await resp.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  const fetchFallbackAddressSuggestions = async (query: string) => {
+    let mapped: Array<{
+      id: string;
+      description: string;
+      source: 'google' | 'photon';
+      raw?: any;
+    }> = [];
+
+    try {
+      const data = await fetchWithTimeout(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=6`);
+      const features = Array.isArray(data?.features) ? data.features : [];
+      mapped = features.map((f: any, idx: number) => {
+        const p = f.properties || {};
+        const parts = [
+          [p.housenumber, p.street].filter(Boolean).join(' ') || p.name,
+          p.city || p.town || p.village || p.district,
+          p.state,
+          p.postcode,
+          p.country
+        ].filter(Boolean);
+        return {
+          id: `photon-${p.osm_id || idx}-${idx}`,
+          description: parts.join(', '),
+          source: 'photon' as const,
+          raw: p
+        };
+      }).filter((item: any) => item.description);
+    } catch {
+      // Fall through to Nominatim
+    }
+
+    if (mapped.length === 0) {
+      try {
+        const nomData = await fetchWithTimeout(
+          `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&q=${encodeURIComponent(query)}`
+        );
+        if (Array.isArray(nomData)) {
+          mapped = nomData.map((item: any, idx: number) => {
+            const addr = item.address || {};
+            return {
+              id: `nom-${item.place_id || idx}-${idx}`,
+              description: item.display_name,
+              source: 'photon' as const,
+              raw: {
+                housenumber: addr.house_number,
+                street: addr.road || addr.pedestrian || addr.suburb,
+                name: addr.amenity || addr.building || addr.suburb || addr.neighbourhood,
+                city: addr.city || addr.town || addr.village || addr.state_district,
+                district: addr.county || addr.state_district,
+                state: addr.state,
+                postcode: addr.postcode,
+                countrycode: addr.country_code
+              }
+            };
+          }).filter((item: any) => item.description);
+        }
+      } catch {
+        // Ignore
+      }
+    }
+
+    setAddressSuggestions(mapped);
+    if (mapped.length === 0) {
+      setActiveAddressField(null);
+    }
+    setIsSearchingAddress(false);
+  };
+
+  const handleAddressFieldSearchChange = (field: 'line1' | 'line2', e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    handleAddressChange(e);
+
+    if (addressTimerRef.current) clearTimeout(addressTimerRef.current);
+    if (!value || value.trim().length < 2) {
+      setAddressSuggestions([]);
+      setActiveAddressField(null);
+      setIsSearchingAddress(false);
+      return;
+    }
+
+    setIsSearchingAddress(true);
+    setActiveAddressField(field);
+
+    addressTimerRef.current = setTimeout(() => {
+      const google = (window as any).google;
+      if (!googlePlacesFailedRef.current && google?.maps?.places?.AutocompleteService) {
+        let settled = false;
+        const fallbackTimer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            googlePlacesFailedRef.current = true;
+            fetchFallbackAddressSuggestions(value);
+          }
+        }, 1200);
+
+        try {
+          const service = new google.maps.places.AutocompleteService();
+          service.getPlacePredictions({ input: value }, (predictions: any[], status: string) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(fallbackTimer);
+            if (status === google.maps.places.PlacesServiceStatus.OK && Array.isArray(predictions) && predictions.length > 0) {
+              setAddressSuggestions(
+                predictions.map((p) => ({
+                  id: p.place_id,
+                  description: p.description,
+                  source: 'google' as const,
+                  placeId: p.place_id
+                }))
+              );
+              setActiveAddressField(field);
+              setIsSearchingAddress(false);
+            } else {
+              if (status && status !== google.maps.places.PlacesServiceStatus.ZERO_RESULTS) {
+                googlePlacesFailedRef.current = true;
+              }
+              fetchFallbackAddressSuggestions(value);
+            }
+          });
+          return;
+        } catch {
+          if (!settled) {
+            settled = true;
+            clearTimeout(fallbackTimer);
+            googlePlacesFailedRef.current = true;
+          }
+        }
+      }
+      fetchFallbackAddressSuggestions(value);
+    }, 300);
+  };
+
+  const handleSelectAddressSuggestion = (suggestion: {
+    id: string;
+    description: string;
+    source: 'google' | 'photon';
+    placeId?: string;
+    raw?: any;
+  }, field: 'line1' | 'line2') => {
+    setActiveAddressField(null);
+
+    const applyParsedAddress = (parsed: {
+      line1: string;
+      city?: string;
+      state?: string;
+      zip?: string;
+      country?: string;
+    }) => {
+      if (field === 'line2') {
+        setFormData(prev => ({
+          ...prev,
+          white_label_address: {
+            ...prev.white_label_address,
+            line2: parsed.line1 || prev.white_label_address.line2,
+            city: prev.white_label_address.city || parsed.city || '',
+            state: prev.white_label_address.state || parsed.state || '',
+            zip: prev.white_label_address.zip || parsed.zip || '',
+            country: prev.white_label_address.country || (parsed.country ? parsed.country.toUpperCase() : 'US')
+          }
+        }));
+        return;
+      }
+
+      setFormData(prev => ({
+        ...prev,
+        white_label_address: {
+          ...prev.white_label_address,
+          line1: parsed.line1 || prev.white_label_address.line1,
+          city: parsed.city ?? prev.white_label_address.city,
+          state: parsed.state ?? prev.white_label_address.state,
+          zip: parsed.zip ?? prev.white_label_address.zip,
+          country: parsed.country ? parsed.country.toUpperCase() : prev.white_label_address.country
+        }
+      }));
+      setErrors(prev => ({
+        ...prev,
+        line1: '',
+        ...(parsed.city ? { city: '' } : {}),
+        ...(parsed.zip ? { zip: '' } : {}),
+        ...(parsed.country ? { country: '' } : {})
+      }));
+    };
+
+    if (suggestion.source === 'google' && suggestion.placeId && (window as any).google?.maps?.places?.PlacesService) {
+      const google = (window as any).google;
+      const dummyDiv = document.createElement('div');
+      const placesService = new google.maps.places.PlacesService(dummyDiv);
+      placesService.getDetails(
+        { placeId: suggestion.placeId, fields: ['address_components', 'formatted_address', 'name'] },
+        (place: any, status: string) => {
+          if (status === google.maps.places.PlacesServiceStatus.OK && place?.address_components) {
+            const comps = place.address_components;
+            const getComp = (types: string[], useShort = false) => {
+              const found = comps.find((c: any) => types.some((t) => c.types.includes(t)));
+              return found ? (useShort ? found.short_name : found.long_name) : '';
+            };
+            const line1 = place.formatted_address || suggestion.description;
+            const city = getComp(['locality', 'postal_town', 'sublocality_level_1', 'administrative_area_level_2']);
+            const state = getComp(['administrative_area_level_1']);
+            const zip = getComp(['postal_code']);
+            const country = getComp(['country'], true);
+
+            applyParsedAddress({ line1, city, state, zip, country });
+          } else {
+            applyParsedAddress({ line1: suggestion.description });
+          }
+        }
+      );
+      return;
+    }
+
+    if (suggestion.source === 'photon' && suggestion.raw) {
+      const p = suggestion.raw;
+      const line1 = suggestion.description;
+      const city = p.city || p.town || p.village || p.district || p.county || '';
+      const state = p.state || '';
+      const zip = p.postcode || '';
+      const country = (p.countrycode || '').toUpperCase();
+      applyParsedAddress({ line1, city, state, zip, country });
+      return;
+    }
+
+    applyParsedAddress({ line1: suggestion.description });
+  };
+
   // Subdomain live debounce checking
   const handleSubdomainChange = (val: string) => {
     const cleanVal = val.toLowerCase().replace(/[^a-z0-9-]/g, '');
@@ -426,10 +747,11 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
       try {
         const res: any = await ApiClient.get('platform/subdomain/check', { slug: cleanVal });
         if (res?.success && res?.data?.available) {
+          const displayFqdn = (res.data.fqdn || `${cleanVal}.inonecall.org`).replace(/\.upfilly\.com$/i, '.inonecall.org');
           setSubdomainCheck({
             status: 'available',
-            message: `Domain available: ${res.data.fqdn || `${cleanVal}.upfilly.com`}`,
-            fqdn: res.data.fqdn || `${cleanVal}.upfilly.com`
+            message: `Domain available: ${displayFqdn}`,
+            fqdn: displayFqdn
           });
         } else {
           setSubdomainCheck({
@@ -741,12 +1063,36 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
                   type="button"
                   className="toggle-pwd-btn"
                   onClick={() => setShowPassword(!showPassword)}
-                  aria-label="Toggle password visibility"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  title={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showPassword ? <LuEyeOff size={18} /> : <LuEye size={18} />}
+                  {showPassword ? <LuEye size={18} /> : <LuEyeOff size={18} />}
                 </button>
               </div>
-              <small className="field-hint">Must be at least 10 characters</small>
+              <small className="field-hint">
+                Min. 10 chars with uppercase, lowercase, number, and special character
+              </small>
+              {formData.password && (() => {
+                const checks = getPasswordChecks(formData.password);
+                const rules = [
+                  { ok: checks.minLength, label: '10+ characters' },
+                  { ok: checks.hasUpper, label: 'Uppercase (A-Z)' },
+                  { ok: checks.hasLower, label: 'Lowercase (a-z)' },
+                  { ok: checks.hasNumber, label: 'Number (0-9)' },
+                  { ok: checks.hasSpecial, label: 'Special (!@#$)' },
+                  { ok: checks.noSpaces, label: 'No spaces' }
+                ];
+                return (
+                  <div className="password-requirements">
+                    {rules.map((r) => (
+                      <span key={r.label} className={`pwd-rule ${r.ok ? 'met' : 'unmet'}`}>
+                        {r.ok ? <LuCheck size={12} /> : <span className="dot" />}
+                        {r.label}
+                      </span>
+                    ))}
+                  </div>
+                );
+              })()}
               {renderError('password')}
             </div>
 
@@ -885,28 +1231,88 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
 
             <h4 className="form-section-title full-width"><LuMapPin /> Registered Address</h4>
 
-            <div className="form-group full-width">
+            <div className="form-group full-width" ref={addressWrapperRef}>
               <label>Address Line 1 <span className="req">*</span></label>
-              <input
-                type="text"
-                name="line1"
-                value={formData.white_label_address.line1}
-                onChange={handleAddressChange}
-                required
-                placeholder="100 Bishopsgate"
-              />
+              <div className="address-autocomplete-wrapper">
+                <input
+                  type="text"
+                  name="line1"
+                  value={formData.white_label_address.line1}
+                  onChange={(e) => handleAddressFieldSearchChange('line1', e)}
+                  onFocus={() => {
+                    if (addressSuggestions.length > 0 && formData.white_label_address.line1.trim().length >= 2) {
+                      setActiveAddressField('line1');
+                    }
+                  }}
+                  autoComplete="off"
+                  required
+                  placeholder="Start typing your street address or city..."
+                />
+                {activeAddressField === 'line1' && (
+                  <div className="address-suggestions-dropdown">
+                    {isSearchingAddress && addressSuggestions.length === 0 ? (
+                      <div className="address-suggestion-loading">Searching addresses...</div>
+                    ) : (
+                      addressSuggestions.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          className="address-suggestion-item"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            handleSelectAddressSuggestion(item, 'line1');
+                          }}
+                        >
+                          <LuMapPin size={15} className="suggestion-pin" />
+                          <span>{item.description}</span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
               {renderError('line1')}
             </div>
 
-            <div className="form-group full-width">
+            <div className="form-group full-width" ref={addressLine2WrapperRef}>
               <label>Address Line 2</label>
-              <input
-                type="text"
-                name="line2"
-                value={formData.white_label_address.line2}
-                onChange={handleAddressChange}
-                placeholder="Suite / Floor 18"
-              />
+              <div className="address-autocomplete-wrapper">
+                <input
+                  type="text"
+                  name="line2"
+                  value={formData.white_label_address.line2}
+                  onChange={(e) => handleAddressFieldSearchChange('line2', e)}
+                  onFocus={() => {
+                    if (addressSuggestions.length > 0 && formData.white_label_address.line2.trim().length >= 2) {
+                      setActiveAddressField('line2');
+                    }
+                  }}
+                  autoComplete="off"
+                  placeholder="Suite / Floor 18 or secondary address"
+                />
+                {activeAddressField === 'line2' && (
+                  <div className="address-suggestions-dropdown">
+                    {isSearchingAddress && addressSuggestions.length === 0 ? (
+                      <div className="address-suggestion-loading">Searching addresses...</div>
+                    ) : (
+                      addressSuggestions.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          className="address-suggestion-item"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            handleSelectAddressSuggestion(item, 'line2');
+                          }}
+                        >
+                          <LuMapPin size={15} className="suggestion-pin" />
+                          <span>{item.description}</span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="form-group">
@@ -969,6 +1375,9 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
                 <option value="SG">Singapore (SG)</option>
                 <option value="IN">India (IN)</option>
                 <option value="AE">United Arab Emirates (AE)</option>
+                {!['US','GB','CA','AU','DE','FR','IE','NL','ES','IT','SE','CH','SG','IN','AE'].includes(formData.white_label_address.country) && formData.white_label_address.country && (
+                  <option value={formData.white_label_address.country}>{formData.white_label_address.country}</option>
+                )}
               </select>
               {renderError('country')}
             </div>
@@ -1047,7 +1456,7 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
                   placeholder="yourbrand"
                   pattern="[a-z0-9-]+"
                 />
-                <span className="domain-suffix">.upfilly.com</span>
+                <span className="domain-suffix">.inonecall.org</span>
               </div>
               <small className="field-hint">Lowercase letters (a-z), numbers (0-9), and hyphens. 3-30 characters.</small>
 
@@ -1077,7 +1486,7 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
                 <div className="form-group full-width">
                   <label>Network Tracking Hostname <span className="req">*</span></label>
                   <p className="field-desc">
-                    Parent domain must be customer-owned. We will configure a CNAME routing target (cname.upfilly.com) for you.
+                    Parent domain must be customer-owned. We will configure a CNAME routing target (cname.inonecall.org) for you.
                   </p>
                   <div className="input-with-icon">
                     <LuGlobe className="input-icon" />
@@ -1138,9 +1547,10 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
                   type="button"
                   className="toggle-pwd-btn"
                   onClick={() => setShowStripeKey(!showStripeKey)}
-                  aria-label="Toggle stripe key visibility"
+                  aria-label={showStripeKey ? 'Hide stripe key' : 'Show stripe key'}
+                  title={showStripeKey ? 'Hide stripe key' : 'Show stripe key'}
                 >
-                  {showStripeKey ? <LuEyeOff size={18} /> : <LuEye size={18} />}
+                  {showStripeKey ? <LuEye size={18} /> : <LuEyeOff size={18} />}
                 </button>
               </div>
               <small className="field-hint">Validated live with Stripe. AES-256 encrypted at rest.</small>
@@ -1287,15 +1697,6 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
 
           {/* Footer Actions */}
           <div className="onboarding-footer">
-            <button
-              type="button"
-              className={`btn-primary ${currentStep === 0 ? 'hidden' : ''}`}
-              onClick={prevStep}
-              disabled={isSubmitting}
-            >
-              <LuChevronLeft /> Back
-            </button>
-
             {currentStep === 0 && (
               <button
                 type="button"

@@ -2,7 +2,7 @@
 // let apiUrl ='http://195.35.8.196:6043/'
 // const url = window.location.protocol
 //let apiUrl = 'https://api.upfilly.com/'
-let apiUrl = "http://216.250.116.34:6043/"
+let apiUrl = "https://upfillyapi.inonecall.org/"
 
 // if (url != "https:") {
 // apiUrl="http://endpoint.jcsoftwaresolution.com:6043/"
