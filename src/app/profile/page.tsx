@@ -260,7 +260,7 @@ const Profile = () => {
               Approval Requirements
             </button>
           )}
-          {(Id == user?.id) && (user?.activeUser?.role == "affiliate" || user?.activeUser?.role == "brand" || roles == 'affiliate' || roles == 'brand') && <Link href="/profile/edit" className="btn btn-primary profiles">
+          {(Id == user?.id) && (['affiliate', 'brand', 'admin', 'white_lable'].includes(user?.activeUser?.role) || ['affiliate', 'brand', 'admin', 'white_lable'].includes(roles)) && <Link href="/profile/edit" className="btn btn-primary profiles">
             <i className="material-icons prob" title="Edit Profile">mode_edit_outline</i>
             Edit Profile
           </Link>}
@@ -601,7 +601,7 @@ const Profile = () => {
                           <h3 className=''>Basic Information</h3>
                         </div>
                         <div className='d-flex gap-3 align-items-center'>
-                          {(Id == user?.id) && (user?.activeUser?.role == "affiliate" || user?.activeUser?.role == "brand" || roles == 'brand' || roles == 'affilaite') && <Link href="/profile/edit" className="btn btn-primary profiles">
+                          {(Id == user?.id) && (['affiliate', 'brand', 'admin', 'white_lable'].includes(user?.activeUser?.role) || ['affiliate', 'brand', 'admin', 'white_lable'].includes(roles)) && <Link href="/profile/edit" className="btn btn-primary profiles">
                             <i className="material-icons prob" title="Edit Profile">mode_edit_outline</i>
                             Edit Profile
                           </Link>}
