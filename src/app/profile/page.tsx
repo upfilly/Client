@@ -72,6 +72,14 @@ const Profile = () => {
   };
 
   // Function to check if all required fields are present for admin approval
+  const hasUserCategory = (userData: any) => {
+    return Boolean(
+      (userData?.all_category && userData.all_category.length > 0) ||
+      (userData?.category_id && userData.category_id.length > 0) ||
+      (userData?.activeUser?.category_id && userData.activeUser.category_id.length > 0)
+    );
+  };
+
   const checkApprovalRequirements = (userData: any) => {
     if (!userData?.activeUser) return false;
 
@@ -81,7 +89,7 @@ const Profile = () => {
     const hasTimezone = user?.timezone;
     const hasCurrency = userData?.currencies && userData.currencies.length > 0;
     const hasPropertyType = userData?.propertyType && userData.propertyType.length > 0;
-    const hasCategory = userData?.all_category && userData.all_category.length > 0;
+    const hasCategory = hasUserCategory(userData);
 
     return hasName && hasAddress && hasTimezone && hasCurrency && hasPropertyType && hasCategory;
   };
@@ -98,7 +106,7 @@ const Profile = () => {
     if (!user?.timezone) missing.push('Timezone');
     if (!userData?.currencies || userData.currencies.length === 0) missing.push('Currency');
     if (!userData?.propertyType || userData.propertyType.length === 0) missing.push('Property Type');
-    if (!userData?.all_category || userData.all_category.length === 0) missing.push('Category');
+    if (!hasUserCategory(userData)) missing.push('Category');
 
     return missing;
   };
