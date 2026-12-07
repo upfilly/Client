@@ -359,14 +359,14 @@ const Html = ({
 
                       <div className='row'>
                         <div className='col-12 col-sm-12 col-md-6 form-group custom-input'>
-                          <label>UserName<span className='star'>*</span></label>
+                          <label>{form?.sub_domain ? 'Sub Domain' : 'UserName'}<span className='star'>*</span></label>
                           <div>
                             <input
                               type="text"
                               className="form-control"
-                              placeholder="Enter Name"
-                              name='fullName'
-                              value={form.userName}
+                              placeholder={form?.sub_domain ? 'Sub Domain' : 'Enter Name'}
+                              name={form?.sub_domain ? 'sub_domain' : 'userName'}
+                              value={form?.sub_domain || form?.userName || ''}
                               disabled
                             />
                           </div>
@@ -776,6 +776,23 @@ const Html = ({
                             </div>
                           </div>
                         }
+                        {(form?.sub_domain || form?.paymentMethodType || user?.role !== "affiliate") && (
+                          <div className="col-12 col-sm-12 col-md-6 mb-3">
+                            <div className="form-group custom-input">
+                              <label className="label-set">Payment Method Type</label>
+                              <select
+                                className="form-control"
+                                value={form?.paymentMethodType || ''}
+                                onChange={(e) => setForm({ ...form, paymentMethodType: e.target.value })}
+                              >
+                                <option value="">Select Payment Method</option>
+                                <option value="bank_transfer">Bank Transfer</option>
+                                <option value="paypal">PayPal</option>
+                                <option value="both">Both (Bank Transfer &amp; PayPal)</option>
+                              </select>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>

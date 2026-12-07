@@ -67,6 +67,8 @@ const EditProfile = () => {
     cat_type: "",
     defaultCurrency: "",
     payout_amount: "", // Added payout_amount field
+    sub_domain: "",
+    paymentMethodType: "",
   });
 
   const [submitted, setSubmitted] = useState(false);
@@ -168,6 +170,8 @@ const EditProfile = () => {
           logo1: value.logo1 || "",
           affiliateSignupText: value.affiliateSignupText || "",
           payout_amount: value.payout_amount || "", // Added payout_amount
+          sub_domain: value.sub_domain || "",
+          paymentMethodType: value.paymentMethodType || "",
         });
         setFormData(payload);
         setWebsites(value?.affiliate_website || [""]);
@@ -259,6 +263,7 @@ const EditProfile = () => {
       logo1: form?.logo1,
       affiliateSignupText: form?.affiliateSignupText,
       payout_amount: form?.payout_amount, // Added payout_amount
+      ...(form?.paymentMethodType ? { paymentMethodType: form.paymentMethodType } : {}),
     };
     delete value?.platforms;
     delete value?.websites;
