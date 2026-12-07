@@ -267,6 +267,9 @@ const EditProfile = () => {
     };
     delete value?.platforms;
     delete value?.websites;
+    if (!value?.userName) {
+      delete value.userName;
+    }
     if (!value?.cat_type) {
       delete value?.cat_type;
     }
