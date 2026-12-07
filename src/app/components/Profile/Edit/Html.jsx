@@ -666,9 +666,9 @@ const Html = ({
                           </div>}
 
                         <><>
-                          <div className="col-12 col-sm-12 col-md-6 mb-3 custom-input" ref={locationWrapperRef}>
-                            <div className="form-group">
-                              <label>Location</label>
+                          <div className="col-12 col-sm-12 col-md-6 mb-3" ref={locationWrapperRef}>
+                            <div className="form-group custom-input">
+                              <label className="label-set">Location</label>
                               <div className="address-autocomplete-wrapper">
                                 <input
                                   type="text"
@@ -711,33 +711,33 @@ const Html = ({
                             </div>
                           </div>
                         </>
-                          <div className='col-12 col-sm-12 col-md-6 mb-3 '>
-                            <div class="form-group custom-input">
-                              <label className='label-set'>Country  </label>
-                              <input type="text" value={form?.country} onChange={(e) => setForm({ ...form, country: e.target.value })} className="form-control " id="exampleFormControlInput1" />
-                            </div>
-                          </div>
-                          <div className='col-12 col-sm-12 col-md-6 mb-3 '>
-                            <div class="form-group custom-input">
-                              <label className='label-set'>City  </label>
-                              <input type="text" value={form?.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className="form-control " id="exampleFormControlInput1" />
+                          <div className='col-12 col-sm-12 col-md-6 mb-3'>
+                            <div className="form-group custom-input">
+                              <label className='label-set'>Country</label>
+                              <input type="text" value={form?.country || ''} onChange={(e) => setForm({ ...form, country: e.target.value })} className="form-control" id="profileCountryInput" />
                             </div>
                           </div>
                           <div className='col-12 col-sm-12 col-md-6 mb-3'>
-                            <div class="form-group custom-input">
-                              <label className='label-set' >Postal Code</label>
-                              <input type="text" value={form?.pincode} onChange={(e) => setForm({ ...form, pincode: e.target.value })} className="form-control " id="exampleFormControlInput1" />
+                            <div className="form-group custom-input">
+                              <label className='label-set'>City</label>
+                              <input type="text" value={form?.city || ''} onChange={(e) => setForm({ ...form, city: e.target.value })} className="form-control" id="profileCityInput" />
+                            </div>
+                          </div>
+                          <div className='col-12 col-sm-12 col-md-6 mb-3'>
+                            <div className="form-group custom-input">
+                              <label className='label-set'>Postal Code</label>
+                              <input type="text" value={form?.pincode || ''} onChange={(e) => setForm({ ...form, pincode: e.target.value })} className="form-control" id="profilePincodeInput" />
                             </div>
                           </div></>
 
                         {user?.role != "affiliate" ? <div className="col-12 col-sm-12 col-md-6 mb-3">
                           <div className='form-group custom-input'>
-                            <label>website</label>
+                            <label className='label-set'>Website</label>
                             <input
                               type="text"
                               className="form-control"
                               placeholder='URL'
-                              value={form?.website}
+                              value={form?.website || ''}
                               onChange={e => setForm({ ...form, website: e.target.value })}
                               title="http://www.example.com"
                               pattern={pattern}
@@ -781,7 +781,7 @@ const Html = ({
                             <div className="form-group custom-input">
                               <label className="label-set">Payment Method Type</label>
                               <select
-                                className="form-control"
+                                className="form-select form-control"
                                 value={form?.paymentMethodType || ''}
                                 onChange={(e) => setForm({ ...form, paymentMethodType: e.target.value })}
                               >

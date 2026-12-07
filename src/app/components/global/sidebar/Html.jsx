@@ -16,6 +16,11 @@ const Html = ({
   const [addedUser, setaddedUser] = useState();
   const router = useRouter()
 
+  const isWhiteLabelAdmin =
+    user?.role === "admin" ||
+    user?.role === "white_lable" ||
+    Boolean(user?.sub_domain);
+
   useEffect(() => {
     setaddedUser(JSON.parse(localStorage.getItem("addedUser")));
   }, []);
@@ -46,6 +51,35 @@ const Html = ({
 
       <div className="top_scrollbx">
         <div className="main-top">
+          {isWhiteLabelAdmin ? (
+            <>
+              <div className="nav-item">
+                <CustomTooltip text="Dashboard">
+                  <ListItemLink to="/dashboard" title="Dashboard">
+                    <i className="material-icons svg_iconbx">space_dashboard</i>
+                    <span className="side_head">Dashboard</span>
+                  </ListItemLink>
+                </CustomTooltip>
+              </div>
+              <div className="nav-item">
+                <CustomTooltip text="Affiliate">
+                  <ListItemLink to="/affiliate" title="Affiliate">
+                    <i className="material-icons svg_iconbx">account_circle</i>
+                    <span className="side_head">Affiliate</span>
+                  </ListItemLink>
+                </CustomTooltip>
+              </div>
+              <div className="nav-item">
+                <CustomTooltip text="Payments">
+                  <ListItemLink to="/payments" title="Payments">
+                    <i className="material-icons svg_iconbx">recent_actors</i>
+                    <span className="side_head">Payments</span>
+                  </ListItemLink>
+                </CustomTooltip>
+              </div>
+            </>
+          ) : (
+            <>
           {/* {urlAllow('dashboard') ? <>
 
 
@@ -1239,6 +1273,8 @@ const Html = ({
             <i class="material-icons  svg_iconbx">list_alt</i>
             <span className="side_head">Change Plan</span>
           </ListItemLink>} */}
+            </>
+          )}
         </div>
       </div>
     </div>
