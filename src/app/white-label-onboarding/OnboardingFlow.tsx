@@ -11,8 +11,8 @@ import { toast } from 'react-toastify';
 import {
   LuCheck, LuChevronRight, LuChevronLeft, LuUser, LuBriefcase,
   LuGlobe, LuBuilding2, LuMail, LuLock,
-  LuPhone, LuShieldCheck, LuMapPin, LuInfo, LuCreditCard as LuStripe,
-  LuEye, LuEyeOff, LuSparkles, LuCircleCheck, LuCircleAlert
+  LuPhone, LuShieldCheck, LuMapPin, LuInfo, LuCreditCard,
+  LuEye, LuEyeOff, LuSparkles, LuCircleCheck, LuCircleAlert, LuLandmark
 } from 'react-icons/lu';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
@@ -22,7 +22,7 @@ const STEPS = [
   { id: 'account', title: 'Account Creation', icon: LuUser },
   { id: 'business', title: 'Business Details', icon: LuBriefcase },
   { id: 'domain', title: 'Domain Configuration', icon: LuGlobe },
-  { id: 'stripe', title: 'Stripe Connection', icon: LuStripe }
+  { id: 'payment', title: 'Payment Methods', icon: LuCreditCard }
 ];
 
 export interface OnboardingFlowProps {
@@ -52,7 +52,6 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
   const [currentStep, setCurrentStep] = useState<number>(defaultStep);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showStripeKey, setShowStripeKey] = useState(false);
   const [phoneString, setPhoneString] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [paymentSuccessBanner, setPaymentSuccessBanner] = useState<boolean>(paramPayment === 'success');
@@ -134,11 +133,7 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
     tracking_hostname: '',
 
     // Step D
-    stripe_publishable_key: '',
-    stripe_key: '',
-    stripe_environment: 'test',
-    stripe_currency: 'USD',
-    stripe_statement_descriptor: ''
+    paymentMethodType: '' as '' | 'bank_transfer' | 'paypal' | 'both'
   });
 
   // Effective plan type: merchant or network
@@ -264,7 +259,8 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
       billing_email: saved.billing_email || prev.billing_email,
       company_url: saved.company_website || prev.company_url,
       industry: saved.industry || prev.industry || 'saas',
-      sub_domain: saved.subdomain || prev.sub_domain
+      sub_domain: saved.subdomain || prev.sub_domain,
+      paymentMethodType: saved.paymentMethodType || prev.paymentMethodType
     }));
 
     if (saved.subdomain) {
@@ -416,13 +412,8 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
       }
     } else if (step === 3) {
       // Step D
-      requireField('stripe_key', formData.stripe_key, 'Stripe Secret Key is required');
-      if (formData.stripe_key && !formData.stripe_key.startsWith('sk_')) {
-        newErrors.stripe_key = 'Stripe Secret Key must start with "sk_" (e.g. sk_test_... or sk_live_...)';
-        isValid = false;
-      }
-      if (formData.stripe_publishable_key && !formData.stripe_publishable_key.startsWith('pk_')) {
-        newErrors.stripe_publishable_key = 'Stripe Publishable Key must start with "pk_" (e.g. pk_test_... or pk_live_...)';
+      if (!formData.paymentMethodType) {
+        newErrors.paymentMethodType = 'Please select Bank Transfer, PayPal, or both';
         isValid = false;
       }
     }
@@ -941,10 +932,7 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
       const activeSessionToken = sessionToken || (typeof window !== 'undefined' ? localStorage.getItem('onboarding_session_token') : '');
       const stepDPayload = {
         session_token: activeSessionToken,
-        stripe_publishable_key: formData.stripe_publishable_key || undefined,
-        stripe_secret_key: formData.stripe_key,
-        environment: formData.stripe_environment || 'test',
-        statement_descriptor: formData.stripe_statement_descriptor || formData.brand_name || formData.company_name
+        paymentMethodType: formData.paymentMethodType
       };
 
       const stepDRes: any = await ApiClient.post('platform/onboarding/step-d', stepDPayload);
@@ -963,7 +951,7 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
           }
         }, 1500);
       } else {
-        toast.error(stepDRes?.message || 'Stripe key validation or provisioning failed. Please verify your keys.');
+        toast.error(stepDRes?.message || 'Failed to save payment methods or provision platform. Please try again.');
       }
     } catch (err) {
       console.error('Step D error:', err);
@@ -1506,112 +1494,111 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
           </div>
         );
 
-      case 3:
+      case 3: {
+        const isBankSelected =
+          formData.paymentMethodType === 'bank_transfer' || formData.paymentMethodType === 'both';
+        const isPaypalSelected =
+          formData.paymentMethodType === 'paypal' || formData.paymentMethodType === 'both';
+
+        const togglePaymentMethod = (method: 'bank_transfer' | 'paypal') => {
+          const nextBank = method === 'bank_transfer' ? !isBankSelected : isBankSelected;
+          const nextPaypal = method === 'paypal' ? !isPaypalSelected : isPaypalSelected;
+
+          let nextType: '' | 'bank_transfer' | 'paypal' | 'both' = '';
+          if (nextBank && nextPaypal) nextType = 'both';
+          else if (nextBank) nextType = 'bank_transfer';
+          else if (nextPaypal) nextType = 'paypal';
+
+          setFormData(prev => ({ ...prev, paymentMethodType: nextType }));
+          if (errors.paymentMethodType) {
+            setErrors(prev => ({ ...prev, paymentMethodType: '' }));
+          }
+        };
+
         return (
           <div className="onboarding-form-grid">
-            <div className="form-group full-width info-banner stripe-banner">
-              <LuStripe className="banner-icon" />
+            <div className="form-group full-width info-banner">
+              <LuCreditCard className="banner-icon" />
               <p>
-                Bring-Your-Own-Key (BYOK) Stripe connection. All affiliate tracking and payouts in your tenant will run directly through your Stripe account.
+                Select the payment methods your brand supports for affiliate payouts. You can choose Bank Transfer, PayPal, or both.
               </p>
             </div>
 
             <div className="form-group full-width">
-              <label>Stripe Publishable Key <span className="req">*</span></label>
-              <div className="input-with-icon">
-                <LuLock className="input-icon" />
-                <input
-                  type="text"
-                  name="stripe_publishable_key"
-                  value={formData.stripe_publishable_key}
-                  onChange={handleChange}
-                  placeholder="pk_test_... or pk_live_..."
-                />
-              </div>
-              {renderError('stripe_publishable_key')}
-            </div>
-
-            <div className="form-group full-width">
-              <label>Stripe Secret Key <span className="req">*</span></label>
-              <div className="password-input-wrapper">
-                <LuLock className="input-icon" />
-                <input
-                  type={showStripeKey ? 'text' : 'password'}
-                  name="stripe_key"
-                  value={formData.stripe_key}
-                  onChange={handleChange}
-                  required
-                  placeholder="sk_test_... or sk_live_..."
-                />
+              <div className="payment-methods-header">
+                <label>Supported Payment Methods <span className="req">*</span></label>
                 <button
                   type="button"
-                  className="toggle-pwd-btn"
-                  onClick={() => setShowStripeKey(!showStripeKey)}
-                  aria-label={showStripeKey ? 'Hide stripe key' : 'Show stripe key'}
-                  title={showStripeKey ? 'Hide stripe key' : 'Show stripe key'}
+                  className={`select-both-btn ${formData.paymentMethodType === 'both' ? 'active' : ''}`}
+                  onClick={() => {
+                    const nextType = formData.paymentMethodType === 'both' ? '' : 'both';
+                    setFormData(prev => ({ ...prev, paymentMethodType: nextType }));
+                    if (errors.paymentMethodType) {
+                      setErrors(prev => ({ ...prev, paymentMethodType: '' }));
+                    }
+                  }}
                 >
-                  {showStripeKey ? <LuEye size={18} /> : <LuEyeOff size={18} />}
+                  <LuCheck size={14} /> Select Both
                 </button>
               </div>
-              <small className="field-hint">Validated live with Stripe. AES-256 encrypted at rest.</small>
-              {renderError('stripe_key')}
-            </div>
 
-            <div className="form-group full-width">
-              <label>Environment <span className="req">*</span></label>
-              <div className="wl-toggle-group">
-                <label className={`wl-toggle-btn ${formData.stripe_environment === 'test' ? 'active' : ''}`}>
-                  <input
-                    type="radio"
-                    name="stripe_environment"
-                    value="test"
-                    checked={formData.stripe_environment === 'test'}
-                    onChange={handleChange}
-                  />
-                  Test Mode
-                </label>
-                <label className={`wl-toggle-btn ${formData.stripe_environment === 'live' ? 'active' : ''}`}>
-                  <input
-                    type="radio"
-                    name="stripe_environment"
-                    value="live"
-                    checked={formData.stripe_environment === 'live'}
-                    onChange={handleChange}
-                  />
-                  Live Mode
-                </label>
+              <div className="payment-method-cards">
+                <button
+                  type="button"
+                  className={`payment-method-card ${isBankSelected ? 'selected' : ''}`}
+                  onClick={() => togglePaymentMethod('bank_transfer')}
+                >
+                  <div className="card-top">
+                    <div className="method-icon-box">
+                      <LuLandmark size={22} />
+                    </div>
+                    <span className={`method-checkbox ${isBankSelected ? 'checked' : ''}`}>
+                      {isBankSelected && <LuCheck size={14} />}
+                    </span>
+                  </div>
+                  <div className="card-body">
+                    <h5>Bank Transfer</h5>
+                    <p>Direct bank, wire, or ACH payouts to your affiliates and partners.</p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  className={`payment-method-card ${isPaypalSelected ? 'selected' : ''}`}
+                  onClick={() => togglePaymentMethod('paypal')}
+                >
+                  <div className="card-top">
+                    <div className="method-icon-box">
+                      <LuCreditCard size={22} />
+                    </div>
+                    <span className={`method-checkbox ${isPaypalSelected ? 'checked' : ''}`}>
+                      {isPaypalSelected && <LuCheck size={14} />}
+                    </span>
+                  </div>
+                  <div className="card-body">
+                    <h5>PayPal</h5>
+                    <p>Fast digital payouts sent directly to PayPal accounts.</p>
+                  </div>
+                </button>
               </div>
-            </div>
 
-            <div className="form-group">
-              <label>Default Currency <span className="req">*</span></label>
-              <select
-                name="stripe_currency"
-                value={formData.stripe_currency}
-                onChange={handleChange}
-                required
-              >
-                <option value="USD">USD ($)</option>
-                <option value="EUR">EUR (€)</option>
-                <option value="GBP">GBP (£)</option>
-                <option value="AUD">AUD ($)</option>
-                <option value="CAD">CAD ($)</option>
-              </select>
-            </div>
-
-            <div className="form-group">
-              <label>Statement Descriptor</label>
-              <input
-                type="text"
-                name="stripe_statement_descriptor"
-                value={formData.stripe_statement_descriptor}
-                onChange={handleChange}
-                placeholder="e.g. APEX NETWORK"
-              />
-              <small className="field-hint">Defaults to brand trading name</small>
+              {formData.paymentMethodType && (
+                <small className="field-hint">
+                  Selected:{' '}
+                  <strong>
+                    {formData.paymentMethodType === 'both'
+                      ? 'Both (Bank Transfer & PayPal)'
+                      : formData.paymentMethodType === 'bank_transfer'
+                        ? 'Bank Transfer'
+                        : 'PayPal'}
+                  </strong>
+                </small>
+              )}
+              {renderError('paymentMethodType')}
             </div>
           </div>
         );
+      }
 
       default:
         return null;
@@ -1731,7 +1718,7 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
                 onClick={handleStepCSubmit}
                 disabled={isSubmitting}
               >
-                {isSubmitting ? 'Configuring Domain...' : 'Continue to Stripe Setup'} <LuChevronRight />
+                {isSubmitting ? 'Configuring Domain...' : 'Continue to Payment Methods'} <LuChevronRight />
               </button>
             )}
 

@@ -953,3 +953,131 @@
 .wl-onboarding-wrapper .onboarding-form-grid .checkbox-group .checkbox-label span {
   text-transform: math-auto;
 }
+
+/* Step 4: Payment Methods Selection */
+.payment-methods-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+
+  label {
+    margin-bottom: 0 !important;
+  }
+
+  .select-both-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #475569;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &:hover {
+      border-color: #1c306d;
+      color: #1c306d;
+    }
+
+    &.active {
+      background: #1c306d;
+      border-color: #1c306d;
+      color: #ffffff;
+    }
+  }
+}
+
+.payment-method-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 8px;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+
+  .payment-method-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    padding: 20px;
+    border-radius: 12px;
+    border: 1.5px solid #e2e8f0;
+    background: #ffffff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+
+    &.selected {
+      border-color: #1c306d;
+      background: #f0f5ff;
+      box-shadow: 0 4px 12px rgba(28, 48, 109, 0.1);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      margin-bottom: 14px;
+
+      .method-icon-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        background: #eef2ff;
+        color: #1c306d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .method-checkbox {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        border: 1.5px solid #cbd5e1;
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        transition: all 0.15s ease;
+
+        &.checked {
+          background: #1c306d;
+          border-color: #1c306d;
+        }
+      }
+    }
+
+    .card-body {
+      padding: 0;
+
+      h5 {
+        font-size: 15.5px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 6px 0;
+      }
+
+      p {
+        font-size: 13px;
+        color: #64748b;
+        line-height: 1.45;
+        margin: 0;
+      }
+    }
+  }
+}

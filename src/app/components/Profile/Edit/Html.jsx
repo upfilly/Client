@@ -1,9 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import methodModel from '@/methods/methods';
 import './style.scss';
 import Link from 'next/link';
 import PhoneInput from 'react-phone-input-2'
-import PlacesAutocomplete from "react-places-autocomplete";
 import 'react-phone-input-2/lib/style.css';
 import SelectDropdown from '../../common/SelectDropdown';
 import MultiSelectDropdown from '../../../campaign/MultiSelectDropdownData'
@@ -32,6 +31,10 @@ const Html = ({
   handleChange,
   handleSelect,
   address,
+  addressSuggestions = [],
+  isSearchingAddress = false,
+  showAddressDropdown = false,
+  setShowAddressDropdown,
   changeSubCategory,
   formData,
   setFormData,
@@ -52,6 +55,17 @@ const Html = ({
   history,
 }) => {
   const [inputFocused, setInputFocused] = useState(false)
+  const locationWrapperRef = useRef(null)
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (locationWrapperRef.current && !locationWrapperRef.current.contains(e.target)) {
+        setShowAddressDropdown?.(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [setShowAddressDropdown]);
   const [categories, setCategories] = useState([]);
   const data = ["youtube", "X(formerly Twitter)", "instagram", "linkedin"]
   const [isOpen, setIsOpen] = useState(false);
@@ -652,39 +666,48 @@ const Html = ({
                           </div>}
 
                         <><>
-                          <div className="col-12 col-sm-12 col-md-6 mb-3 custom-input">
+                          <div className="col-12 col-sm-12 col-md-6 mb-3 custom-input" ref={locationWrapperRef}>
                             <div className="form-group">
                               <label>Location</label>
-                              <PlacesAutocomplete
-                                value={address}
-                                onChange={handleChange}
-                                onSelect={handleSelect}
-                              >
-                                {({ getInputProps, suggestions, getSuggestionItemProps, loading }) => (
-                                  <div>
-                                    <input className="form-control"
-                                      {...getInputProps({
-                                        placeholder: 'Enter an address...',
-                                        onFocus: () => setInputFocused(true),
-                                        onBlur: () => setInputFocused(false),
-                                      })} />
-                                    {suggestions.map((suggestion) => {
-                                      const style = {
-                                        backgroundColor: suggestion.active ? '#41b6e6' : '#fff',
-                                      };
-                                      return (
-                                        <div className='location_address'
-                                          {...getSuggestionItemProps(suggestion, {
-                                            style,
-                                          })}
+                              <div className="address-autocomplete-wrapper">
+                                <input
+                                  type="text"
+                                  className="form-control"
+                                  value={address || ''}
+                                  onChange={(e) => handleChange(e.target.value)}
+                                  onFocus={() => {
+                                    setInputFocused(true);
+                                    if (addressSuggestions.length > 0 && (address || '').trim().length >= 2) {
+                                      setShowAddressDropdown?.(true);
+                                    }
+                                  }}
+                                  onBlur={() => setInputFocused(false)}
+                                  autoComplete="off"
+                                  placeholder="Enter an address..."
+                                />
+                                {showAddressDropdown && (
+                                  <div className="address-suggestions-dropdown">
+                                    {isSearchingAddress && addressSuggestions.length === 0 ? (
+                                      <div className="address-suggestion-loading">Searching addresses...</div>
+                                    ) : (
+                                      addressSuggestions.map((item) => (
+                                        <button
+                                          key={item.id}
+                                          type="button"
+                                          className="address-suggestion-item"
+                                          onMouseDown={(e) => {
+                                            e.preventDefault();
+                                            handleSelect(item);
+                                          }}
                                         >
-                                          <i class="fa-solid fa-location-dot mr-1"></i>{suggestion.description}
-                                        </div>
-                                      );
-                                    })}
+                                          <i className="fa-solid fa-location-dot suggestion-pin"></i>
+                                          <span>{item.description}</span>
+                                        </button>
+                                      ))
+                                    )}
                                   </div>
                                 )}
-                              </PlacesAutocomplete>
+                              </div>
                             </div>
                           </div>
                         </>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import ApiClient from "@/methods/api/apiClient";
 import loader from "@/methods/loader";
 import "./style.scss";
@@ -8,7 +8,12 @@ import formModel from "@/models/form.model";
 import crendentialModel from "@/models/credential.model";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
-import { geocodeByAddress, getLatLng } from "react-google-places-autocomplete";
+import environment from "@/environment";
+import {
+  loadGooglePlacesScript,
+  fetchAddressSuggestions,
+  resolveAddressSuggestion,
+} from "@/utils/addressAutocomplete";
 import methodModel from "@/methods/methods";
 
 const EditProfile = () => {
@@ -69,6 +74,10 @@ const EditProfile = () => {
   const [changeSubCategory, setChangeSubCategory] = useState("");
   const [address, setAddress] = useState(form?.address);
   const [selectedLocation, setSelectedLocation] = useState(null);
+  const [addressSuggestions, setAddressSuggestions] = useState([]);
+  const [isSearchingAddress, setIsSearchingAddress] = useState(false);
+  const [showAddressDropdown, setShowAddressDropdown] = useState(false);
+  const addressTimerRef = useRef(null);
   const [selectedItems1, setSelectedItems1] = useState(
     form?.social_media_platforms
   );
@@ -145,13 +154,14 @@ const EditProfile = () => {
     ApiClient.get(`user/detail`, { id: user?.activeUser?.id }).then((res) => {
       if (res.success) {
         let value = res.data;
-        let payload = userType;
+        let payload = { ...userType };
         let oarr = Object.keys(userType);
         oarr.map((itm) => {
-          payload[itm] = value[itm] || "";
+          payload[itm] = value[itm] ?? (Array.isArray(userType[itm]) ? [] : "");
         });
         setForm({
           ...payload,
+          tags: Array.isArray(value.tags) ? value.tags : [],
           firstName: capitalizeFirstLetter(value.firstName),
           lastName: capitalizeFirstLetter(value.lastName),
           platforms: res?.data?.propertyType || [],
@@ -226,7 +236,8 @@ const EditProfile = () => {
       ...form,
       firstName: capitalizeFirstLetter(form.firstName),
       lastName: capitalizeFirstLetter(form.lastName),
-      currencies: form?.currencies || [],
+      currencies: Array.isArray(form?.currencies) ? form.currencies : [],
+      tags: Array.isArray(form?.tags) ? form.tags : [],
       social_media_platforms: selectedItems1 || [],
       affiliate_website: websites,
       lat: selectedLocation?.lat?.toString(),
@@ -288,52 +299,43 @@ const EditProfile = () => {
     });
   };
 
-  const handleSelect = async (selectedAddress) => {
+  const handleSelect = async (suggestionOrAddress) => {
+    setShowAddressDropdown(false);
     try {
-      const results = await geocodeByAddress(selectedAddress);
-      const latLng = await getLatLng(results[0]);
-
-      const addressComponents = results[0].address_components;
-      const city =
-        addressComponents.find((component) =>
-          component.types.includes("locality")
-        )?.long_name || "";
-      const state =
-        addressComponents.find((component) =>
-          component.types.includes("administrative_area_level_1")
-        )?.long_name || "";
-      const country =
-        addressComponents.find((component) =>
-          component.types.includes("country")
-        )?.long_name || "";
-      const pincode =
-        addressComponents.find((component) =>
-          component.types.includes("postal_code")
-        )?.long_name || "";
+      const resolved =
+        typeof suggestionOrAddress === "string"
+          ? { address: suggestionOrAddress, city: "", state: "", country: "", pincode: "" }
+          : await resolveAddressSuggestion(suggestionOrAddress);
 
       const selectedLocation = {
-        address: selectedAddress,
-        city,
-        state,
-        country,
-        pincode,
-        ...latLng,
+        address: resolved.address,
+        city: resolved.city,
+        state: resolved.state,
+        country: resolved.country,
+        pincode: resolved.pincode,
+        ...(resolved.lat !== undefined ? { lat: resolved.lat } : {}),
+        ...(resolved.lng !== undefined ? { lng: resolved.lng } : {}),
       };
 
       setSelectedLocation(selectedLocation);
-      setForm({
-        ...form,
-        city: selectedLocation?.city,
-        state: selectedLocation?.state,
-        country: selectedLocation?.country,
-        pincode: selectedLocation?.pincode,
-      });
-      setAddress(selectedAddress);
+      setForm((prevForm) => ({
+        ...prevForm,
+        address: resolved.address,
+        city: selectedLocation?.city || prevForm.city,
+        state: selectedLocation?.state || prevForm.state,
+        country: selectedLocation?.country || prevForm.country,
+        pincode: selectedLocation?.pincode || prevForm.pincode,
+      }));
+      setAddress(resolved.address);
       sendLocationToApi(selectedLocation);
     } catch (error) {
       // console.error('Error:', error);
     }
   };
+
+  useEffect(() => {
+    loadGooglePlacesScript(environment?.map_api_key);
+  }, []);
 
   useEffect(() => {
     if (user) {
@@ -356,6 +358,25 @@ const EditProfile = () => {
 
   const handleChange = (newAddress) => {
     setAddress(newAddress);
+    if (addressTimerRef.current) clearTimeout(addressTimerRef.current);
+
+    if (!newAddress || newAddress.trim().length < 2) {
+      setAddressSuggestions([]);
+      setShowAddressDropdown(false);
+      setIsSearchingAddress(false);
+      return;
+    }
+
+    setIsSearchingAddress(true);
+    setShowAddressDropdown(true);
+    addressTimerRef.current = setTimeout(async () => {
+      const results = await fetchAddressSuggestions(newAddress);
+      setAddressSuggestions(results);
+      if (results.length === 0) {
+        setShowAddressDropdown(false);
+      }
+      setIsSearchingAddress(false);
+    }, 300);
   };
 
   const handleFeatureCheckbox = (item) => {
@@ -392,6 +413,10 @@ const EditProfile = () => {
         category={category}
         changeSubCategory={changeSubCategory}
         address={address}
+        addressSuggestions={addressSuggestions}
+        isSearchingAddress={isSearchingAddress}
+        showAddressDropdown={showAddressDropdown}
+        setShowAddressDropdown={setShowAddressDropdown}
         handleSelect={handleSelect}
         handleChange={handleChange}
         setChangeSubCategory={setChangeSubCategory}
