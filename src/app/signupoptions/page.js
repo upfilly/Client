@@ -3,14 +3,17 @@
 import { useRouter } from "next/navigation";
 import ApiClient from "@/methods/api/apiClient";
 import { useEffect, useState } from "react";
+import { getTenantDomain } from "@/methods/auth";
 import PageContainer from "../components/main/PageContainer";
 import Link from "next/link";
 
 export default function SignupOption() {
   const [settingData, setSettingData] = useState([])
+  const [isTenantPortal, setIsTenantPortal] = useState(false)
   const history = useRouter()
 
   useEffect(() => {
+    setIsTenantPortal(Boolean(getTenantDomain()));
     ApiClient.get('settings').then(res => {
       if (res.success) {
         setSettingData(res?.data)
@@ -35,7 +38,7 @@ export default function SignupOption() {
                       <h4 className="text-white ml-2 mb-0 ">Signup As</h4>
                     </div>
                   </div>
-                  <div className="col-12 col-sm-12 col-md-6" onClick={() => history.push("/track/signup/affiliate")}>
+                  <div className={isTenantPortal ? "col-12 col-sm-12 col-md-6 mx-auto" : "col-12 col-sm-12 col-md-6"} onClick={() => history.push("/track/signup/affiliate")}>
                     <div className="miansign">
                       <label className="center_img">
                         <img src="./assets/img/affi.png" className="banesr_sizes" />
@@ -43,17 +46,19 @@ export default function SignupOption() {
                       </label>
                     </div>
                   </div>
-                  <div className="col-12 col-sm-12 col-md-6"
-                    onClick={() => history.push("/bookingform")}
-                  // onClick={()=>history.push("/track/signup/brand")}
-                  >
-                    <div className="miansign">
-                      <label className="center_img">
-                        <img src="./assets/img/brnd.png" className="banesr_sizes" />
-                        <p className="m-0 aff_liate">Brand</p>
-                      </label>
+                  {!isTenantPortal && (
+                    <div className="col-12 col-sm-12 col-md-6"
+                      onClick={() => history.push("/bookingform")}
+                    // onClick={()=>history.push("/track/signup/brand")}
+                    >
+                      <div className="miansign">
+                        <label className="center_img">
+                          <img src="./assets/img/brnd.png" className="banesr_sizes" />
+                          <p className="m-0 aff_liate">Brand</p>
+                        </label>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
 
               </div>

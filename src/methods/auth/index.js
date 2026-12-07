@@ -21,6 +21,9 @@ export const Auth = (store) => {
 export const getTenantDomain = () => {
     if (typeof window === 'undefined') return '';
     const host = window.location.hostname.toLowerCase();
+    if (/^(\d{1,3}\.){3}\d{1,3}$/.test(host) || host === 'localhost') {
+        return '';
+    }
     if (host.endsWith('.localhost')) {
         return host.replace('.localhost', '');
     }
