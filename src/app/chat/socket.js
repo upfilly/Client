@@ -1,12 +1,12 @@
 import { io } from "socket.io-client";
+import environment from "@/environment";
 
-// const url = window.location.protocol
-let SocketURL = "https://chat.upfilly.com/"
-let ConnectSocket = io('https://chat.upfilly.com/');
-// if (url != 'https:') {
-//     SocketURL = "http://endpoint.jcsoftwaresolution.com:9013/"
-//     ConnectSocket = io('http://endpoint.jcsoftwaresolution.com:9013/');
-// }
+let SocketURL =
+  process.env.NEXT_PUBLIC_CHAT_URL ||
+  environment?.chatUrl ||
+  environment?.api ||
+  "https://chat.upfilly.com/";
+let ConnectSocket = io(SocketURL);
 
 ConnectSocket.connect();
 
