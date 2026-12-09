@@ -176,25 +176,33 @@ const Detail = () => {
 
               {data && (
                 <div className="d-flex align-items-center gap-2">
-                  {data?.request_status !== "accepted" && (
-                    <button
-                      type="button"
-                      className="btn btn-success btn-sm px-3"
-                      disabled={isUpdatingStatus}
-                      onClick={() => handleAccountRequestStatus("accepted")}
-                    >
-                      Accept
-                    </button>
-                  )}
-                  {data?.request_status !== "rejected" && (
-                    <button
-                      type="button"
-                      className="btn btn-danger btn-sm px-3"
-                      disabled={isUpdatingStatus}
-                      onClick={() => handleAccountRequestStatus("rejected")}
-                    >
-                      Reject
-                    </button>
+                  {data?.request_status === "accepted" ? (
+                    <span className="badge bg-success px-3 py-2" style={{ fontSize: "13px" }}>
+                      Approved
+                    </span>
+                  ) : data?.request_status === "rejected" ? (
+                    <span className="badge bg-danger px-3 py-2" style={{ fontSize: "13px" }}>
+                      Rejected
+                    </span>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className="btn btn-success btn-sm px-3"
+                        disabled={isUpdatingStatus}
+                        onClick={() => handleAccountRequestStatus("accepted")}
+                      >
+                        Accept
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-danger btn-sm px-3"
+                        disabled={isUpdatingStatus}
+                        onClick={() => handleAccountRequestStatus("rejected")}
+                      >
+                        Reject
+                      </button>
+                    </>
                   )}
                 </div>
               )}

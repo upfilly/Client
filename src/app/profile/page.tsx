@@ -9,7 +9,7 @@ import crendentialModel from '@/models/credential.model';
 import Link from 'next/link';
 import Layout from '../components/global/layout/index';
 import { useRouter } from 'next/navigation';
-import { Modal, Tab, Tabs } from 'react-bootstrap';
+import { Modal, Tab, Tabs, Form, Button } from 'react-bootstrap';
 import CompareTable from './CompareTable'
 import ApprovalRequirementsModal from './ApprovalRequirement'
 import { toast } from 'react-toastify';
@@ -27,6 +27,19 @@ const Profile = () => {
   const [bankData, setBankData] = useState<any>([])
   const [roles, setRoles] = useState<any>('')
   const [showApprovalPrompt, setShowApprovalPrompt] = useState(false);
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [isSavingPayment, setIsSavingPayment] = useState(false);
+  const [bankDetailsForm, setBankDetailsForm] = useState({
+    account_holder_name: '',
+    bank_name: '',
+    account_number: '',
+    ifsc_code: '',
+    swift_bic_code: '',
+    branch_name: '',
+  });
+  const [paypalDetailsForm, setPaypalDetailsForm] = useState({
+    paypal_email: '',
+  });
   const [activeTab, setActiveTab] = useState('basic-info');
   const [affiliateLink, setAffiliateLink] = useState('');
 
@@ -386,6 +399,85 @@ const Profile = () => {
   );
 
   // Accounts Tab Content
+  const paymentMethodType =
+    data?.paymentMethodType || data?.activeUser?.paymentMethodType || '';
+  const allowBank =
+    paymentMethodType === 'bank_transfer' || paymentMethodType === 'both';
+  const allowPaypal =
+    paymentMethodType === 'paypal' || paymentMethodType === 'both';
+
+  const savedBankDetails =
+    data?.bank_details || data?.activeUser?.bank_details || null;
+  const savedPaypalDetails =
+    data?.paypal_details || data?.activeUser?.paypal_details || null;
+  const hasSavedBankDetails = Boolean(
+    savedBankDetails?.account_number || savedBankDetails?.bank_name
+  );
+  const hasSavedPaypalDetails = Boolean(savedPaypalDetails?.paypal_email);
+
+  const openPaymentAccountModal = () => {
+    setBankDetailsForm({
+      account_holder_name: savedBankDetails?.account_holder_name || '',
+      bank_name: savedBankDetails?.bank_name || '',
+      account_number: savedBankDetails?.account_number || '',
+      ifsc_code: savedBankDetails?.ifsc_code || '',
+      swift_bic_code: savedBankDetails?.swift_bic_code || '',
+      branch_name: savedBankDetails?.branch_name || '',
+    });
+    setPaypalDetailsForm({
+      paypal_email: savedPaypalDetails?.paypal_email || '',
+    });
+    setShowPaymentModal(true);
+  };
+
+  const handleSavePaymentAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const methods: string[] = [];
+    const hasBankInput = Boolean(
+      bankDetailsForm.account_holder_name.trim() ||
+        bankDetailsForm.bank_name.trim() ||
+        bankDetailsForm.account_number.trim()
+    );
+    const hasPaypalInput = Boolean(paypalDetailsForm.paypal_email.trim());
+
+    if (allowBank && hasBankInput) methods.push('bank_transfer');
+    if (allowPaypal && hasPaypalInput) methods.push('paypal');
+
+    if (methods.length === 0) {
+      toast.error('Please fill in at least one enabled payment method.');
+      return;
+    }
+
+    setIsSavingPayment(true);
+    loader(true);
+    try {
+      const payload: any = {
+        id: data?.id || user?.id || user?._id,
+        affiliate_payment_method: methods,
+      };
+      if (allowBank && hasBankInput) {
+        payload.bank_details = bankDetailsForm;
+      }
+      if (allowPaypal && hasPaypalInput) {
+        payload.paypal_details = paypalDetailsForm;
+      }
+
+      const res: any = await ApiClient.put('edit/profile', payload);
+      if (res?.success) {
+        toast.success(res?.message || 'Payment account details saved successfully');
+        setShowPaymentModal(false);
+        gallaryData(Id || user?.id || user?._id);
+      } else {
+        toast.error(res?.message || 'Failed to save payment account details');
+      }
+    } catch {
+      toast.error('An error occurred while saving payment details');
+    } finally {
+      setIsSavingPayment(false);
+      loader(false);
+    }
+  };
+
   const renderAccountsTab = () => (
     <div className='card p-3 rounded-3 mb-4 inner-card-two mt-3'>
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 basic_info">
@@ -393,14 +485,65 @@ const Profile = () => {
           <h3 className=''>Accounts</h3>
         </div>
         <div className='d-flex gap-3 align-items-center'>
-          {(Id == user?.id) && (user?.activeUser?.role == "affiliate" || user?.activeUser?.role == "brand" || roles == 'affiliate' || roles == 'brand') && !bankData?.bank_name &&
-            <button onClick={() => setShowCountryModal(true)} className="btn btn-primary profiles">
-              <i className="material-icons prob" title="Add Account">add_circle_outline</i>
-              Add Account
-            </button>
-          }
+          {(Id == user?.id) && (user?.activeUser?.role == "affiliate" || user?.activeUser?.role == "brand" || roles == 'affiliate' || roles == 'brand') && (
+            (allowBank || allowPaypal) ? (
+              <button onClick={openPaymentAccountModal} className="btn btn-primary profiles">
+                <i className="material-icons prob" title={hasSavedBankDetails || hasSavedPaypalDetails ? "Edit Account" : "Add Account"}>
+                  {hasSavedBankDetails || hasSavedPaypalDetails ? 'mode_edit_outline' : 'add_circle_outline'}
+                </i>
+                {hasSavedBankDetails || hasSavedPaypalDetails ? 'Edit Account' : 'Add Account'}
+              </button>
+            ) : (
+              !bankData?.bank_name && (
+                <button onClick={() => setShowCountryModal(true)} className="btn btn-primary profiles">
+                  <i className="material-icons prob" title="Add Account">add_circle_outline</i>
+                  Add Account
+                </button>
+              )
+            )
+          )}
         </div>
       </div>
+
+      {allowBank && hasSavedBankDetails && (
+        <div className="bank-details-container mb-3">
+          <h2 className="bank-details-header">Bank Transfer Details</h2>
+          <div className="bank-details-row">
+            <span className="bank-details-label">Account Holder Name:</span>
+            <span className="bank-details-value">{savedBankDetails.account_holder_name || '--'}</span>
+          </div>
+          <div className="bank-details-row">
+            <span className="bank-details-label">Bank Name:</span>
+            <span className="bank-details-value">{savedBankDetails.bank_name || '--'}</span>
+          </div>
+          <div className="bank-details-row">
+            <span className="bank-details-label">Account Number:</span>
+            <span className="bank-details-value">{savedBankDetails.account_number || '--'}</span>
+          </div>
+          <div className="bank-details-row">
+            <span className="bank-details-label">IFSC Code:</span>
+            <span className="bank-details-value">{savedBankDetails.ifsc_code || '--'}</span>
+          </div>
+          <div className="bank-details-row">
+            <span className="bank-details-label">SWIFT / BIC Code:</span>
+            <span className="bank-details-value">{savedBankDetails.swift_bic_code || '--'}</span>
+          </div>
+          <div className="bank-details-row">
+            <span className="bank-details-label">Branch Name:</span>
+            <span className="bank-details-value">{savedBankDetails.branch_name || '--'}</span>
+          </div>
+        </div>
+      )}
+
+      {allowPaypal && hasSavedPaypalDetails && (
+        <div className="bank-details-container mb-3">
+          <h2 className="bank-details-header">PayPal Details</h2>
+          <div className="bank-details-row">
+            <span className="bank-details-label">PayPal Email:</span>
+            <span className="bank-details-value">{savedPaypalDetails.paypal_email}</span>
+          </div>
+        </div>
+      )}
 
       {bankData?.bank_name && <div className="bank-details-container">
         <h2 className="bank-details-header">Bank Details</h2>
@@ -444,7 +587,9 @@ const Profile = () => {
         </button>
       </div>}
 
-      {!bankData?.bank_name && <div className="py-3 text-center">No Account Found</div>}
+      {!bankData?.bank_name && !hasSavedBankDetails && !hasSavedPaypalDetails && (
+        <div className="py-3 text-center">No Account Found</div>
+      )}
     </div>
   );
 
@@ -805,6 +950,100 @@ const Profile = () => {
                 missingRequirements={missingRequirements}
                 onEditProfile={() => history.push('/profile/edit')}
               />}
+
+              <Modal show={showPaymentModal} onHide={() => setShowPaymentModal(false)} centered size="lg">
+                <Modal.Header closeButton>
+                  <Modal.Title>Payment Account Details</Modal.Title>
+                </Modal.Header>
+                <Form onSubmit={handleSavePaymentAccount}>
+                  <Modal.Body>
+                    {allowBank && (
+                      <div className="mb-4">
+                        <h6 className="fw-bold mb-3">Bank Transfer Details</h6>
+                        <div className="row g-3">
+                          <div className="col-md-6">
+                            <Form.Label>Account Holder Name</Form.Label>
+                            <Form.Control
+                              type="text"
+                              value={bankDetailsForm.account_holder_name}
+                              onChange={(e) => setBankDetailsForm({ ...bankDetailsForm, account_holder_name: e.target.value })}
+                              placeholder="e.g. Shivam Rana"
+                            />
+                          </div>
+                          <div className="col-md-6">
+                            <Form.Label>Bank Name</Form.Label>
+                            <Form.Control
+                              type="text"
+                              value={bankDetailsForm.bank_name}
+                              onChange={(e) => setBankDetailsForm({ ...bankDetailsForm, bank_name: e.target.value })}
+                              placeholder="e.g. HDFC Bank"
+                            />
+                          </div>
+                          <div className="col-md-6">
+                            <Form.Label>Account Number</Form.Label>
+                            <Form.Control
+                              type="text"
+                              value={bankDetailsForm.account_number}
+                              onChange={(e) => setBankDetailsForm({ ...bankDetailsForm, account_number: e.target.value })}
+                              placeholder="e.g. 1234567890"
+                            />
+                          </div>
+                          <div className="col-md-6">
+                            <Form.Label>IFSC Code</Form.Label>
+                            <Form.Control
+                              type="text"
+                              value={bankDetailsForm.ifsc_code}
+                              onChange={(e) => setBankDetailsForm({ ...bankDetailsForm, ifsc_code: e.target.value })}
+                              placeholder="e.g. HDFC0001234"
+                            />
+                          </div>
+                          <div className="col-md-6">
+                            <Form.Label>SWIFT / BIC Code</Form.Label>
+                            <Form.Control
+                              type="text"
+                              value={bankDetailsForm.swift_bic_code}
+                              onChange={(e) => setBankDetailsForm({ ...bankDetailsForm, swift_bic_code: e.target.value })}
+                              placeholder="e.g. HDFCINBB"
+                            />
+                          </div>
+                          <div className="col-md-6">
+                            <Form.Label>Branch Name</Form.Label>
+                            <Form.Control
+                              type="text"
+                              value={bankDetailsForm.branch_name}
+                              onChange={(e) => setBankDetailsForm({ ...bankDetailsForm, branch_name: e.target.value })}
+                              placeholder="e.g. Mohali"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {allowPaypal && (
+                      <div>
+                        <h6 className="fw-bold mb-3">PayPal Details</h6>
+                        <Form.Group>
+                          <Form.Label>PayPal Email</Form.Label>
+                          <Form.Control
+                            type="email"
+                            value={paypalDetailsForm.paypal_email}
+                            onChange={(e) => setPaypalDetailsForm({ ...paypalDetailsForm, paypal_email: e.target.value })}
+                            placeholder="e.g. shivam@yopmail.com"
+                          />
+                        </Form.Group>
+                      </div>
+                    )}
+                  </Modal.Body>
+                  <Modal.Footer>
+                    <Button variant="secondary" onClick={() => setShowPaymentModal(false)} disabled={isSavingPayment}>
+                      Cancel
+                    </Button>
+                    <Button variant="primary" type="submit" disabled={isSavingPayment}>
+                      {isSavingPayment ? 'Saving...' : 'Save Account Details'}
+                    </Button>
+                  </Modal.Footer>
+                </Form>
+              </Modal>
             </div>
           </div>
         </div>

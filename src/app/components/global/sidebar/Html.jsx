@@ -17,9 +17,10 @@ const Html = ({
   const router = useRouter()
 
   const isWhiteLabelAdmin =
-    user?.role === "admin" ||
-    user?.role === "white_lable" ||
-    Boolean(user?.sub_domain);
+    user?.role !== "affiliate" &&
+    (user?.role === "admin" ||
+      user?.role === "white_lable" ||
+      Boolean(user?.sub_domain));
 
   useEffect(() => {
     setaddedUser(JSON.parse(localStorage.getItem("addedUser")));
