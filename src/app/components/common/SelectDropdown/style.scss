@@ -21,3 +21,15 @@
     z-index: 99 !important;
     cursor: pointer !important;
 }
+
+.select_row input,
+.cursor-pointer input[id^="react-select-"] {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}

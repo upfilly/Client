@@ -1,16 +1,13 @@
 
 .multi-select-wrapper {
-/* MultiSelectDropdownData.css */
-
-/* Basic styling for the dropdown container */
-/* .dropdown1 {
   position: relative;
-  display: inline-block;
   width: 100%;
-} */
+
 .dropdown-item label::after {
   content: " ▼" !important;
-  font-size: 12px !important;
+  font-size: 11px !important;
+  color: #64748b;
+  margin-left: 4px;
   transition: transform .3s !important;
 }
 
@@ -30,62 +27,78 @@
 
 .category-input span.dropdown-toggle {
   background: #fff;
-  border: 1px solid #ccc;
-  color: grey;
+  border: 1px solid #dee2e6;
+  color: #475569;
   border-radius: 6px;
   font-weight: 400;
+  font-size: 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  white-space: break-spaces;
+  white-space: normal;
   min-height: 40px;
+  padding: 8px 28px 8px 12px;
 }
 
 /* Dropdown menu that appears on button click */
 .dropdown-menu {
   position: absolute;
-  background-color: white;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background-color: #ffffff;
   width: 100%;
-  border: 1px solid #ddd;
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-  z-index: 1;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
+  z-index: 1050;
   max-height: 300px;
   overflow-y: auto;
-  padding: 10px;
+  padding: 12px;
   box-sizing: border-box;
 }
 
 /* Styling for search input */
 .search-input {
   width: 100%;
-  padding: 8px;
+  padding: 8px 32px 8px 12px;
   margin-bottom: 10px;
-  border: 1px solid #ddd;
-  /* background-color: #acacac3d; */
-
-  border-radius: 4px;
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
   font-size: 14px;
   box-sizing: border-box;
+  outline: none;
+
+  &:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+  }
 }
 
 /* Individual dropdown items (categories, subcategories, etc.) */
 .dropdown-item {
   display: flex;
   align-items: center;
-  padding: 5px 0;
+  padding: 6px 8px;
+  border-radius: 6px;
   cursor: pointer;
+  white-space: normal;
 }
 
 /* Style for the checkboxes */
 .dropdown-item input[type="checkbox"] {
-  margin-right: 10px;
-  transform: scale(1.2);
-  /* Increase checkbox size for better visibility */
+  margin: 0 10px 0 0;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  transform: none;
 }
 
 /* Labels for categories, subcategories, and sub-subcategories */
 .dropdown-item label {
   font-size: 14px;
+  color: #1e293b;
+  margin-bottom: 0;
   cursor: pointer;
 }
 
@@ -96,8 +109,10 @@
 
 .dropdown_main input[type=checkbox],
 input[type=radio] {
-  margin-right: 10px;
-  transform: scale(1.2);
+  margin: 0 10px 0 0;
+  width: 16px;
+  height: 16px;
+  transform: none;
 }
 
 .removeBg {
@@ -106,19 +121,23 @@ input[type=radio] {
 
 /* Styling for the "Select All" checkbox */
 #selectAll {
-  margin-right: 10px;
+  margin: 0 !important;
+  position: static !important;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  cursor: pointer;
 }
 
 #selectAll+label {
-  font-size: 14px;
-  font-weight: bold;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1e293b;
   display: inline-block;
-  margin-left: 37px;
+  margin-left: 8px !important;
+  margin-right: auto;
   margin-bottom: 0px;
-}
-
-input#selectAll {
-  margin-left: 15px;
+  cursor: pointer;
 }
 
 /* Styling for when the dropdown menu is opened */
@@ -127,18 +146,20 @@ input#selectAll {
 }
 
 .remove-all-btn {
-  /* margin-top: 10px; */
-  background-color: red;
-  color: white;
-  border: none;
-  padding: 5px 10px;
+  background-color: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
   border-radius: 6px;
-
+  transition: background-color 0.15s ease;
+  white-space: nowrap;
 }
 
 .remove-all-btn:hover {
-  background-color: darkred;
+  background-color: #fee2e2;
 }
 
 .select-options {
@@ -304,9 +325,11 @@ input#selectAll {
 
 .select-actions {
   display: flex;
-  gap: 8px;
-  margin-bottom: 8px;
+  justify-content: space-between;
   align-items: center;
+  padding: 4px 8px 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #e2e8f0;
 }
 
 .action-btn {

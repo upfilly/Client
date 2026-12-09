@@ -21,7 +21,7 @@ const ApprovalRequirementsModal = ({
     'Address': 'location_on',
     'Timezone': 'schedule',
     'Currency': 'attach_money',
-    'Property Type': 'social_media',
+    'Property Type': 'share',
     'Category': 'category'
   };
 
