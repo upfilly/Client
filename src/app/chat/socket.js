@@ -6,7 +6,9 @@ let SocketURL =
   environment?.chatUrl ||
   environment?.api ||
   "https://chat.upfilly.com/";
-let ConnectSocket = io(SocketURL);
+let ConnectSocket = io(SocketURL, {
+  transports: ["websocket"],
+});
 
 ConnectSocket.connect();
 
