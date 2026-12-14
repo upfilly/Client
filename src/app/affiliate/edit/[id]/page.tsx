@@ -102,10 +102,10 @@ export default function EditAffiliatePage() {
       toast.error("Only JPG, JPEG, and PNG formats are supported.");
       return;
     }
-    const formData = new FormData();
-    formData.append("image", file);
-    ApiClient.postFormData("upload/image?modelName=users", formData).then(
-      (res) => {
+    ApiClient.postFormData("upload/image?modelName=users", {
+      file,
+      modelName: "users",
+    }).then((res) => {
         if (res?.success && res?.data?.fullpath) {
           setForm((prev: any) => ({ ...prev, image: res.data.fullpath }));
         }
