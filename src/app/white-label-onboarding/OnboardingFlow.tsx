@@ -1090,6 +1090,8 @@ function OnboardingContent({ initialStep }: OnboardingFlowProps) {
                 <PhoneInput
                   country={'us'}
                   value={phoneString}
+                  enableSearch={true}
+                  searchPlaceholder="Search country..."
                   onChange={(phone, data: any) => {
                     const dCode = data?.dialCode ? `+${data.dialCode}` : '+1';
                     const mNo = data?.dialCode && phone.startsWith(data.dialCode) ? phone.slice(data.dialCode.length) : phone;

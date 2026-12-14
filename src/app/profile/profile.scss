@@ -337,18 +337,21 @@ $gray-900: #212529;
   border-radius: 16px;
   padding: 1.5rem;
   border: 1px solid $gray-200;
+  margin-top: 1rem;
 
   .bank-details-header {
-    font-size: 1.25rem;
+    font-size: 1.15rem;
     font-weight: 600;
     color: $gray-800;
-    margin-bottom: 1.5rem;
-    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.6rem;
     border-bottom: 2px solid $primary;
   }
 
   .bank-details-row {
     display: flex;
+    align-items: center;
+    gap: 16px;
     padding: 0.75rem 0;
     border-bottom: 1px dashed $gray-300;
 
@@ -357,16 +360,20 @@ $gray-900: #212529;
     }
 
     .bank-details-label {
-      width: 140px;
+      width: 190px;
+      min-width: 190px;
+      flex-shrink: 0;
       font-weight: 600;
       color: $gray-600;
       font-size: 0.9rem;
+      white-space: nowrap;
     }
 
     .bank-details-value {
       flex: 1;
       color: $gray-800;
       font-weight: 500;
+      word-break: break-word;
     }
   }
 

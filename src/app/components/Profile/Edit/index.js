@@ -191,11 +191,26 @@ const EditProfile = () => {
     return formModel.getError("profileForm", key);
   };
 
+  const isValidJpgImage = (file) => {
+    if (!file) return false;
+    const allowedMimeTypes = ["image/jpeg", "image/jpg"];
+    const hasValidExt = /\.(jpe?g)$/i.test(file.name || "");
+    return allowedMimeTypes.includes(file.type?.toLowerCase()) && hasValidExt;
+  };
+
   // Separate upload function for profile image
   const uploadImage = (e) => {
-    setForm({ ...form, baseImg: e.target.value });
     let files = e.target.files;
-    let file = files.item(0);
+    let file = files?.item(0);
+    if (!file) return;
+
+    if (!isValidJpgImage(file)) {
+      e.target.value = "";
+      toast.error("Only JPG and JPEG image formats are supported.");
+      return;
+    }
+
+    setForm((prev) => ({ ...prev, baseImg: e.target.value }));
     setImageLoader(true);
     ApiClient.postFormData("upload/image?modelName=users", {
       file: file,
@@ -203,17 +218,27 @@ const EditProfile = () => {
     }).then((res) => {
       if (res.data) {
         let image = res?.data?.fullpath;
-        setForm({ ...form, image: `images/users/${image}` });
+        setForm((prev) => ({ ...prev, image: `images/users/${image}`, baseImg: "" }));
       }
+      setImageLoader(false);
+    }).catch(() => {
       setImageLoader(false);
     });
   };
 
   // Separate upload function for logo1
   const uploadLogo1 = (e) => {
-    setForm({ ...form, baseLogo1: e.target.value });
     let files = e.target.files;
-    let file = files.item(0);
+    let file = files?.item(0);
+    if (!file) return;
+
+    if (!isValidJpgImage(file)) {
+      e.target.value = "";
+      toast.error("Only JPG and JPEG image formats are supported.");
+      return;
+    }
+
+    setForm((prev) => ({ ...prev, baseLogo1: e.target.value }));
     setLogoLoader(true);
     ApiClient.postFormData("upload/image?modelName=users", {
       file: file,
@@ -221,8 +246,10 @@ const EditProfile = () => {
     }).then((res) => {
       if (res.data) {
         let image = res?.data?.fullpath;
-        setForm({ ...form, logo1: `images/users/${image}` });
+        setForm((prev) => ({ ...prev, logo1: `images/users/${image}`, baseLogo1: "" }));
       }
+      setLogoLoader(false);
+    }).catch(() => {
       setLogoLoader(false);
     });
   };

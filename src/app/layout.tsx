@@ -36,7 +36,7 @@ export default function RootLayout({
             <img src="/assets/img/loader.gif" alt="logo" className="loaderlogo" />
           </div>
         </div>
-        <ToastContainer position="top-right" autoClose={500} hideProgressBar />
+        <ToastContainer position="top-right" autoClose={4000} hideProgressBar />
       </body>
     </html>
   )

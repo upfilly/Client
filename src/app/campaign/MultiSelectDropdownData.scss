@@ -62,7 +62,7 @@
 .search-input {
   width: 100%;
   padding: 8px 32px 8px 12px;
-  margin-bottom: 10px;
+  margin-bottom: 0;
   border: 1px solid #dee2e6;
   border-radius: 6px;
   font-size: 14px;
@@ -240,6 +240,7 @@ input[type=radio] {
   position: relative;
   display: inline-block;
   width: 100%;
+  margin-bottom: 10px;
   /* or your preferred width */
 }
 
@@ -254,16 +255,19 @@ input[type=radio] {
 
 .clear-search-btn {
   position: absolute;
-  right: 8px;
-  top: 70%;
+  right: 10px;
+  top: 50%;
   transform: translateY(-50%);
   background: transparent;
   border: none;
   color: #999;
   cursor: pointer;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1;
   padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .clear-search-btn:hover {

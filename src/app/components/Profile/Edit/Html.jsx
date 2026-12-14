@@ -313,7 +313,7 @@ const Html = ({
                                 id="bannerImage"
                                 type="file"
                                 className="d-none"
-                                accept="image/*"
+                                accept=".jpg,.jpeg,image/jpeg"
                                 value={form.baseImg ? form.baseImg : ''}
                                 onChange={(e) => { uploadImage(e); }}
                               />{form.image ? '  Change' : 'Upload'} Profile Image</label>
@@ -342,7 +342,7 @@ const Html = ({
                               <input
                                 type="file"
                                 className="d-none"
-                                accept="image/*"
+                                accept=".jpg,.jpeg,image/jpeg"
                                 value={form.baseLogo1 ? form.baseLogo1 : ''}
                                 onChange={(e) => { uploadLogo1(e); }}
                               />{form.logo1 ? '  Change' : 'Upload'} Logo</label>

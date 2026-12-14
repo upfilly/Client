@@ -435,8 +435,8 @@ const Profile = () => {
     const methods: string[] = [];
     const hasBankInput = Boolean(
       bankDetailsForm.account_holder_name.trim() ||
-        bankDetailsForm.bank_name.trim() ||
-        bankDetailsForm.account_number.trim()
+      bankDetailsForm.bank_name.trim() ||
+      bankDetailsForm.account_number.trim()
     );
     const hasPaypalInput = Boolean(paypalDetailsForm.paypal_email.trim());
 
@@ -1035,9 +1035,9 @@ const Profile = () => {
                     )}
                   </Modal.Body>
                   <Modal.Footer>
-                    <Button variant="secondary" onClick={() => setShowPaymentModal(false)} disabled={isSavingPayment}>
+                    {/* <Button variant="secondary" onClick={() => setShowPaymentModal(false)} disabled={isSavingPayment}>
                       Cancel
-                    </Button>
+                    </Button> */}
                     <Button variant="primary" type="submit" disabled={isSavingPayment}>
                       {isSavingPayment ? 'Saving...' : 'Save Account Details'}
                     </Button>
