@@ -63,12 +63,78 @@ const Html = ({
                 </CustomTooltip>
               </div>
               <div className="nav-item">
-                <CustomTooltip text="Affiliate">
-                  <ListItemLink to="/affiliate" title="Affiliate">
+                <CustomTooltip text="Affiliates">
+                  <a
+                    className={` side_titles  nav-link hoverclass affilate ${
+                      tabclass("affiliates") || tab == "affiliates"
+                        ? ""
+                        : "collapsed-m"
+                    }`}
+                    onClick={() => tabChange("affiliates")}
+                  >
                     <i className="material-icons svg_iconbx">account_circle</i>
-                    <span className="side_head">Affiliate</span>
-                  </ListItemLink>
+                    <span className="side_head">Affiliates</span>
+                    <i
+                      className="fa fa-angle-down fontsize20"
+                      aria-hidden="true"
+                    ></i>
+                  </a>
                 </CustomTooltip>
+              </div>
+              <div
+                className={`collapse dropdown-btm ${
+                  tabclass("affiliates") || tab == "affiliates" ? "show" : ""
+                }`}
+              >
+                <ListItemLink to="/requestcampaigns" title="Campaign">
+                  <i
+                    className="material-icons svg_iconbx"
+                    title="campaignmanagement"
+                  >
+                    alarm_add
+                  </i>
+                  <span className="side_head">Pending Applications</span>
+                </ListItemLink>
+                <ListItemLink to="/affiliate" title="Manage">
+                  <div className="d-flex align-items-center icns_center">
+                    <i className="material-icons svg_iconbx">
+                      manage_accounts
+                    </i>
+                    <span className="side_head">Manage</span>
+                  </div>
+                </ListItemLink>
+                <ListItemLink to="/group" title="Groups">
+                  <div className="d-flex align-items-center icns_center">
+                    <i className="material-icons svg_iconbx">groups</i>
+                    <span className="side_head">Groups</span>
+                  </div>
+                </ListItemLink>
+                <ListItemLink to="/marketplace" title="Marketplace">
+                  <div className="d-flex align-items-center icns_center">
+                    <i className="material-icons svg_iconbx">
+                      add_shopping_cart
+                    </i>
+                    <span className="side_head">Marketplace</span>
+                  </div>
+                </ListItemLink>
+                <ListItemLink to="/requests" title="Sent Offers">
+                  <i
+                    className="material-icons svg_iconbx"
+                    title="campaignmanagement"
+                  >
+                    business
+                  </i>
+                  <span className="side_head">Sent Offers</span>
+                </ListItemLink>
+                <ListItemLink to="/makelink" title="Generate Link">
+                  <i
+                    className="material-icons svg_iconbx"
+                    title="campaignmanagement"
+                  >
+                    timeline
+                  </i>
+                  <span className="side_head">Generate Link</span>
+                </ListItemLink>
               </div>
               <div className="nav-item">
                 <CustomTooltip text="Payments">
