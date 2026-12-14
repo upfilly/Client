@@ -15,6 +15,7 @@ import methodModel from "../../methods/methods";
 import environment from "../../environment/index";
 import { Modal, Button, Form } from "react-bootstrap";
 import { toast } from "react-toastify";
+import Swal from "sweetalert2";
 import React from "react";
 
 export default function affilate() {
@@ -137,6 +138,43 @@ export default function affilate() {
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false);
+  const [editAffiliateModal, setEditAffiliateModal] = useState(false);
+  const [editAffiliateForm, setEditAffiliateForm] = useState({
+    id: "",
+    firstName: "",
+    lastName: "",
+    email: "",
+    mobileNo: "",
+  });
+
+  const openEditAffiliateModal = (itm) => {
+    setEditAffiliateForm({
+      id: itm?.id || itm?._id || "",
+      firstName: itm?.firstName || "",
+      lastName: itm?.lastName || "",
+      email: itm?.email || "",
+      mobileNo: itm?.mobileNo || "",
+    });
+    setEditAffiliateModal(true);
+  };
+
+  const handleEditAffiliateSubmit = (e) => {
+    e.preventDefault();
+    setLoader(true);
+    ApiClient.put("edit/profile", {
+      id: editAffiliateForm.id,
+      firstName: editAffiliateForm.firstName,
+      lastName: editAffiliateForm.lastName,
+      mobileNo: editAffiliateForm.mobileNo,
+    }).then((res) => {
+      setLoader(false);
+      if (res?.success) {
+        setEditAffiliateModal(false);
+        toast.success("Affiliate updated successfully");
+        getData({ page: filters?.page || 1 });
+      }
+    });
+  };
 
   const statusChange = (itm) => {
     const status = itm?.status === "active" ? "deactive" : "active";
@@ -150,7 +188,7 @@ export default function affilate() {
       confirmButtonText: "Yes",
     }).then((result) => {
       if (result.isConfirmed) {
-        loader(true);
+        setLoader(true);
         ApiClient.put("changeStatus", {
           status,
           id: itm.id || itm?._id,
@@ -158,14 +196,14 @@ export default function affilate() {
           if (res.success) {
             getData({ page: filters?.page || 1 });
           }
-          loader(false);
+          setLoader(false);
         });
       }
     });
   };
 
   const featuredChange = (itm) => {
-    loader(true);
+    setLoader(true);
     ApiClient.put("edit/profile", {
       id: itm.id || itm?._id,
       isFeatured: !itm?.isFeatured,
@@ -173,7 +211,7 @@ export default function affilate() {
       if (res?.success) {
         getData({ page: filters?.page || 1 });
       }
-      loader(false);
+      setLoader(false);
     });
   };
 
@@ -188,12 +226,12 @@ export default function affilate() {
       confirmButtonText: "Yes, delete it!",
     }).then((result) => {
       if (result.isConfirmed) {
-        loader(true);
+        setLoader(true);
         ApiClient.delete(`delete?model=users&id=${id}`).then((res) => {
           if (res?.success) {
             getData({ page: filters?.page || 1 });
           }
-          loader(false);
+          setLoader(false);
         });
       }
     });
@@ -218,12 +256,12 @@ export default function affilate() {
       });
       return;
     }
-    loader(true);
+    setLoader(true);
     ApiClient.put("edit/profile", {
       id: resetPasswordUser?.id || resetPasswordUser?._id,
       password: newPassword,
     }).then((res) => {
-      loader(false);
+      setLoader(false);
       if (res?.success) {
         setResetPasswordModal(false);
         Swal.fire({
@@ -1904,7 +1942,7 @@ export default function affilate() {
                                     type="button"
                                     className="btn btn-success btn-sm"
                                     title="Edit Affiliate"
-                                    onClick={() => view(itm._id || itm.id)}
+                                    onClick={() => openEditAffiliateModal(itm)}
                                   >
                                     <i className="fa fa-pencil"></i>
                                   </button>
@@ -2230,6 +2268,102 @@ export default function affilate() {
           </div>
         ) : (
           <></>
+        )}
+        {editAffiliateModal && (
+          <div
+            className="modal show d-block"
+            tabIndex="-1"
+            style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+          >
+            <div className="modal-dialog modal-dialog-centered">
+              <div className="modal-content">
+                <div
+                  className="modal-header text-white"
+                  style={{ backgroundColor: "#46d2b6" }}
+                >
+                  <h5 className="modal-title">Edit Affiliate</h5>
+                  <button
+                    type="button"
+                    className="btn-close btn-close-white"
+                    onClick={() => setEditAffiliateModal(false)}
+                  ></button>
+                </div>
+                <form onSubmit={handleEditAffiliateSubmit}>
+                  <div className="modal-body">
+                    <div className="mb-3">
+                      <label className="form-label fw-semibold">First Name</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={editAffiliateForm.firstName}
+                        onChange={(e) =>
+                          setEditAffiliateForm({
+                            ...editAffiliateForm,
+                            firstName: e.target.value,
+                          })
+                        }
+                        required
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <label className="form-label fw-semibold">Last Name</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={editAffiliateForm.lastName}
+                        onChange={(e) =>
+                          setEditAffiliateForm({
+                            ...editAffiliateForm,
+                            lastName: e.target.value,
+                          })
+                        }
+                        required
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <label className="form-label fw-semibold">Email</label>
+                      <input
+                        type="email"
+                        className="form-control"
+                        value={editAffiliateForm.email}
+                        disabled
+                      />
+                    </div>
+                    <div className="mb-3">
+                      <label className="form-label fw-semibold">Mobile No</label>
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={editAffiliateForm.mobileNo}
+                        onChange={(e) =>
+                          setEditAffiliateForm({
+                            ...editAffiliateForm,
+                            mobileNo: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                  </div>
+                  <div className="modal-footer">
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      onClick={() => setEditAffiliateModal(false)}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="btn text-white"
+                      style={{ backgroundColor: "#46d2b6" }}
+                    >
+                      Save
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
         )}
         {resetPasswordModal && (
           <div
