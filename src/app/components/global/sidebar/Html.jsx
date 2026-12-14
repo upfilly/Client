@@ -144,6 +144,61 @@ const Html = ({
                   </ListItemLink>
                 </CustomTooltip>
               </div>
+              <div className="nav-item">
+                <CustomTooltip text="Account & Settings">
+                  <a
+                    className={` side_titles  nav-link hoverclass affilate ${
+                      tabclass("accountSettings") || tab == "accountSettings"
+                        ? ""
+                        : "collapsed-m"
+                    }`}
+                    onClick={() => tabChange("accountSettings")}
+                  >
+                    <i className="material-icons svg_iconbx">group</i>
+                    <span className="side_head">Account & Settings</span>
+                    <i
+                      className="fa fa-angle-down fontsize20"
+                      aria-hidden="true"
+                    ></i>
+                  </a>
+                </CustomTooltip>
+              </div>
+              <div
+                className={`collapse dropdown-btm ${
+                  tabclass("accountSettings") || tab == "accountSettings"
+                    ? "show"
+                    : ""
+                }`}
+              >
+                <ListItemLink to="/scriptguide" title="Tracking Script">
+                  <i className="material-icons svg_iconbx">list_alt</i>
+                  <span className="side_head">Tracking Script</span>
+                </ListItemLink>
+                <ListItemLink to="/campaign" title="Campaign">
+                  <i
+                    className="material-icons svg_iconbx"
+                    title="campaignmanagement"
+                  >
+                    recent_actors
+                  </i>
+                  <span className="side_head">Campaign Management</span>
+                </ListItemLink>
+                <ListItemLink to="/users" title="User Management">
+                  <i className="material-icons svg_iconbx" title="product">
+                    groups_3
+                  </i>
+                  <span className="side_head">User Management</span>
+                </ListItemLink>
+                <ListItemLink
+                  to="/allownotifications"
+                  title="Allow Notifications"
+                >
+                  <i className="material-icons svg_iconbx" title="product">
+                    settings
+                  </i>
+                  <span className="side_head">Notifications Settings</span>
+                </ListItemLink>
+              </div>
             </>
           ) : (
             <>
