@@ -464,7 +464,7 @@ const AddEditUser = () => {
   }, [id]);
 
   const getData = (p = {}) => {
-    let url = "getallaffiliatelisting";
+    let url = "getAllAffiliateForBrand";
     ApiClient.get(url, {
       page: 1,
       count: 10,
@@ -481,7 +481,8 @@ const AddEditUser = () => {
       cat_type: "",
     }).then((res) => {
       if (res.success) {
-        const data = res?.data?.map((data) => {
+        const list = Array.isArray(res?.data) ? res.data : res?.data?.data || [];
+        const data = list.map((data) => {
           console.log(data, "jhjhjhj");
           return {
             id: data?.id || data?._id,
