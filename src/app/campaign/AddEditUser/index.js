@@ -486,7 +486,12 @@ const AddEditUser = () => {
           console.log(data, "jhjhjhj");
           return {
             id: data?.id || data?._id,
-            name: data?.userName,
+            name:
+              data?.userName ||
+              data?.fullName ||
+              data?.name ||
+              [data?.firstName, data?.lastName].filter(Boolean).join(" ") ||
+              data?.email,
           };
         });
         const filteredData = data.filter((item) => item !== null);
