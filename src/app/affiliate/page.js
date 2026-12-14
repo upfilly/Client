@@ -1942,7 +1942,11 @@ export default function affilate() {
                                     type="button"
                                     className="btn btn-success btn-sm"
                                     title="Edit Affiliate"
-                                    onClick={() => openEditAffiliateModal(itm)}
+                                    onClick={() =>
+                                      history.push(
+                                        `/affiliate/edit/${itm._id || itm.id}`
+                                      )
+                                    }
                                   >
                                     <i className="fa fa-pencil"></i>
                                   </button>
@@ -2277,10 +2281,7 @@ export default function affilate() {
           >
             <div className="modal-dialog modal-dialog-centered">
               <div className="modal-content">
-                <div
-                  className="modal-header text-white"
-                  style={{ backgroundColor: "#46d2b6" }}
-                >
+                <div className="modal-header bg-primary text-white">
                   <h5 className="modal-title">Edit Affiliate</h5>
                   <button
                     type="button"
@@ -2352,11 +2353,7 @@ export default function affilate() {
                     >
                       Cancel
                     </button>
-                    <button
-                      type="submit"
-                      className="btn text-white"
-                      style={{ backgroundColor: "#46d2b6" }}
-                    >
+                    <button type="submit" className="btn btn-primary">
                       Save
                     </button>
                   </div>
@@ -2373,10 +2370,7 @@ export default function affilate() {
           >
             <div className="modal-dialog modal-dialog-centered">
               <div className="modal-content">
-                <div
-                  className="modal-header text-white"
-                  style={{ backgroundColor: "#46d2b6" }}
-                >
+                <div className="modal-header bg-primary text-white">
                   <h5 className="modal-title">Reset Password</h5>
                   <button
                     type="button"
@@ -2437,11 +2431,7 @@ export default function affilate() {
                     >
                       Cancel
                     </button>
-                    <button
-                      type="submit"
-                      className="btn text-white"
-                      style={{ backgroundColor: "#46d2b6" }}
-                    >
+                    <button type="submit" className="btn btn-primary">
                       Save
                     </button>
                   </div>
