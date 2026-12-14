@@ -294,7 +294,12 @@ const Html = ({
               )}
             </div>
 
-            {permission("campaign_add") && activeTab === "active" && (
+            {(permission("campaign_add") ||
+              (user?.role !== "affiliate" &&
+                (user?.role === "admin" ||
+                  user?.role === "white_lable" ||
+                  Boolean(user?.sub_domain)))) &&
+              activeTab === "active" && (
               <button
                 type="button"
                 className="btn btn-primary add-button d-flex align-items-center"
