@@ -131,6 +131,111 @@ export default function affilate() {
   const [categoryType, setCategoryType] = useState([]);
   const [camppaignData, setCamppaignData] = useState([]);
   const [dateFormat, setDateFormat] = useState("US"); // Add date format state
+  const [resetPasswordModal, setResetPasswordModal] = useState(false);
+  const [resetPasswordUser, setResetPasswordUser] = useState(null);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false);
+
+  const statusChange = (itm) => {
+    const status = itm?.status === "active" ? "deactive" : "active";
+    Swal.fire({
+      title: "",
+      text: `Do you want to ${status === "active" ? "Activate" : "Deactivate"} this affiliate?`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#6c757d",
+      confirmButtonText: "Yes",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        loader(true);
+        ApiClient.put("changeStatus", {
+          status,
+          id: itm.id || itm?._id,
+        }).then((res) => {
+          if (res.success) {
+            getData({ page: filters?.page || 1 });
+          }
+          loader(false);
+        });
+      }
+    });
+  };
+
+  const featuredChange = (itm) => {
+    loader(true);
+    ApiClient.put("edit/profile", {
+      id: itm.id || itm?._id,
+      isFeatured: !itm?.isFeatured,
+    }).then((res) => {
+      if (res?.success) {
+        getData({ page: filters?.page || 1 });
+      }
+      loader(false);
+    });
+  };
+
+  const deleteAffiliate = (id) => {
+    Swal.fire({
+      title: "Are you sure?",
+      text: "You won't be able to revert this!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes, delete it!",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        loader(true);
+        ApiClient.delete(`delete?model=users&id=${id}`).then((res) => {
+          if (res?.success) {
+            getData({ page: filters?.page || 1 });
+          }
+          loader(false);
+        });
+      }
+    });
+  };
+
+  const openResetPasswordModal = (itm) => {
+    setResetPasswordUser(itm);
+    setNewPassword("");
+    setConfirmNewPassword("");
+    setShowNewPassword(false);
+    setShowConfirmNewPassword(false);
+    setResetPasswordModal(true);
+  };
+
+  const handleResetPasswordSubmit = (e) => {
+    e.preventDefault();
+    if (!newPassword || newPassword !== confirmNewPassword) {
+      Swal.fire({
+        icon: "error",
+        title: "Password Mismatch",
+        text: "Password and Confirm Password must match and cannot be empty.",
+      });
+      return;
+    }
+    loader(true);
+    ApiClient.put("edit/profile", {
+      id: resetPasswordUser?.id || resetPasswordUser?._id,
+      password: newPassword,
+    }).then((res) => {
+      loader(false);
+      if (res?.success) {
+        setResetPasswordModal(false);
+        Swal.fire({
+          icon: "success",
+          title: "Success",
+          text: "Password updated successfully.",
+          timer: 2000,
+          showConfirmButton: false,
+        });
+      }
+    });
+  };
   console.log(data, "data");
   console.log(endDate, "endDate");
   const searchParams = useSearchParams();
@@ -1567,6 +1672,10 @@ export default function affilate() {
                           )}
                         </th>
                       )}
+                      <th>Account Status</th>
+                      <th>Featured</th>
+                      <th>Creation Date</th>
+                      <th>Last Modified</th>
                       <th>Action</th>
                     </tr>
                   </thead>
@@ -1701,6 +1810,42 @@ export default function affilate() {
                               )}
 
                               <td>
+                                <button
+                                  type="button"
+                                  onClick={() => statusChange(itm)}
+                                  className={`btn btn-sm ${
+                                    itm?.status === "active"
+                                      ? "btn-success"
+                                      : "btn-danger"
+                                  }`}
+                                  style={{ minWidth: "74px" }}
+                                >
+                                  {itm?.status === "active" ? "Active" : "Inactive"}
+                                </button>
+                              </td>
+                              <td>
+                                <div className="form-check form-switch">
+                                  <input
+                                    className="form-check-input"
+                                    type="checkbox"
+                                    role="switch"
+                                    checked={Boolean(itm?.isFeatured)}
+                                    onChange={() => featuredChange(itm)}
+                                    style={{ cursor: "pointer" }}
+                                  />
+                                </div>
+                              </td>
+                              <td>
+                                {itm?.createdAt
+                                  ? formatDate(new Date(itm.createdAt))
+                                  : "--"}
+                              </td>
+                              <td>
+                                {itm?.updatedAt
+                                  ? formatDate(new Date(itm.updatedAt))
+                                  : "--"}
+                              </td>
+                              <td>
                                 <div className="action_icons">
                                   {(user?.role == "brand" ||
                                     permission("affiliate_invite")) && (
@@ -1755,6 +1900,32 @@ export default function affilate() {
                                       ></i>
                                     </button>
                                   )}
+                                  <button
+                                    type="button"
+                                    className="btn btn-success btn-sm"
+                                    title="Edit Affiliate"
+                                    onClick={() => view(itm._id || itm.id)}
+                                  >
+                                    <i className="fa fa-pencil"></i>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn btn-danger btn-sm"
+                                    title="Delete Affiliate"
+                                    onClick={() =>
+                                      deleteAffiliate(itm.id || itm._id)
+                                    }
+                                  >
+                                    <i className="fa fa-trash"></i>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn btn-warning btn-sm"
+                                    title="Reset Password"
+                                    onClick={() => openResetPasswordModal(itm)}
+                                  >
+                                    <i className="fa fa-undo"></i>
+                                  </button>
                                 </div>
                               </td>
                             </tr>
@@ -2059,6 +2230,91 @@ export default function affilate() {
           </div>
         ) : (
           <></>
+        )}
+        {resetPasswordModal && (
+          <div
+            className="modal show d-block"
+            tabIndex="-1"
+            style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+          >
+            <div className="modal-dialog modal-dialog-centered">
+              <div className="modal-content">
+                <div
+                  className="modal-header text-white"
+                  style={{ backgroundColor: "#46d2b6" }}
+                >
+                  <h5 className="modal-title">Reset Password</h5>
+                  <button
+                    type="button"
+                    className="btn-close btn-close-white"
+                    onClick={() => setResetPasswordModal(false)}
+                  ></button>
+                </div>
+                <form onSubmit={handleResetPasswordSubmit}>
+                  <div className="modal-body">
+                    <div className="mb-3">
+                      <label className="form-label fw-semibold">Password:</label>
+                      <div className="position-relative">
+                        <input
+                          type={showNewPassword ? "text" : "password"}
+                          className="form-control pe-5"
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          required
+                        />
+                        <i
+                          className={`fa ${
+                            showNewPassword ? "fa-eye" : "fa-eye-slash"
+                          } position-absolute top-50 end-0 translate-middle-y me-3`}
+                          style={{ cursor: "pointer" }}
+                          onClick={() => setShowNewPassword(!showNewPassword)}
+                        ></i>
+                      </div>
+                    </div>
+                    <div className="mb-3">
+                      <label className="form-label fw-semibold">
+                        Confirm Password:
+                      </label>
+                      <div className="position-relative">
+                        <input
+                          type={showConfirmNewPassword ? "text" : "password"}
+                          className="form-control pe-5"
+                          value={confirmNewPassword}
+                          onChange={(e) => setConfirmNewPassword(e.target.value)}
+                          required
+                        />
+                        <i
+                          className={`fa ${
+                            showConfirmNewPassword ? "fa-eye" : "fa-eye-slash"
+                          } position-absolute top-50 end-0 translate-middle-y me-3`}
+                          style={{ cursor: "pointer" }}
+                          onClick={() =>
+                            setShowConfirmNewPassword(!showConfirmNewPassword)
+                          }
+                        ></i>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="modal-footer">
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      onClick={() => setResetPasswordModal(false)}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="btn text-white"
+                      style={{ backgroundColor: "#46d2b6" }}
+                    >
+                      Save
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
         )}
       </Layout>
     </>
