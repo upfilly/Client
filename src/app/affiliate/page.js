@@ -1282,161 +1282,159 @@ export default function affilate() {
                                               </div>
                                               {categoryItem.subCategories
                                                 ?.length > 0 && (
-                                                <i
-                                                  className={`fa fa-angle-${
-                                                    expandedCategories.includes(
+                                                  <i
+                                                    className={`fa fa-angle-${expandedCategories.includes(
                                                       categoryItem._id
                                                     )
-                                                      ? "down"
-                                                      : "right"
-                                                  } cursor-pointer`}
-                                                  onClick={() =>
-                                                    toggleCategoryExpand(
-                                                      categoryItem._id
-                                                    )
-                                                  }
-                                                ></i>
-                                              )}
+                                                        ? "down"
+                                                        : "right"
+                                                      } cursor-pointer`}
+                                                    onClick={() =>
+                                                      toggleCategoryExpand(
+                                                        categoryItem._id
+                                                      )
+                                                    }
+                                                  ></i>
+                                                )}
                                             </div>
 
                                             {expandedCategories.includes(
                                               categoryItem._id
                                             ) && (
-                                              <ul className="list-unstyled ms-4 mt-2">
-                                                {/* Sort subcategories alphabetically */}
-                                                {categoryItem.subCategories
-                                                  .filter(
-                                                    (subCat) =>
-                                                      !categorySearchTerm ||
-                                                      subCat.name
-                                                        .toLowerCase()
-                                                        .includes(
-                                                          categorySearchTerm.toLowerCase()
-                                                        ) ||
-                                                      subCat.subchildcategory?.some(
-                                                        (subSubCat) =>
-                                                          subSubCat.name
-                                                            .toLowerCase()
-                                                            .includes(
-                                                              categorySearchTerm.toLowerCase()
-                                                            )
-                                                      )
-                                                  )
-                                                  .sort((a, b) =>
-                                                    a.name.localeCompare(b.name)
-                                                  )
-                                                  .map((subCategory) => (
-                                                    <li
-                                                      key={subCategory.id}
-                                                      className="mb-1"
-                                                    >
-                                                      <div className="form-check d-flex justify-content-between align-items-center">
-                                                        <div>
-                                                          <input
-                                                            className="form-check-input"
-                                                            type="checkbox"
-                                                            id={`subcat-${subCategory.id}`}
-                                                            checked={selectedSubCategory?.includes(
-                                                              subCategory.id
-                                                            )}
-                                                            onChange={() =>
-                                                              handleSubCategoryChange(
-                                                                subCategory
+                                                <ul className="list-unstyled ms-4 mt-2">
+                                                  {/* Sort subcategories alphabetically */}
+                                                  {categoryItem.subCategories
+                                                    .filter(
+                                                      (subCat) =>
+                                                        !categorySearchTerm ||
+                                                        subCat.name
+                                                          .toLowerCase()
+                                                          .includes(
+                                                            categorySearchTerm.toLowerCase()
+                                                          ) ||
+                                                        subCat.subchildcategory?.some(
+                                                          (subSubCat) =>
+                                                            subSubCat.name
+                                                              .toLowerCase()
+                                                              .includes(
+                                                                categorySearchTerm.toLowerCase()
                                                               )
-                                                            }
-                                                          />
-                                                          <label
-                                                            className="form-check-label ms-2"
-                                                            htmlFor={`subcat-${subCategory.id}`}
-                                                          >
-                                                            {subCategory.name}
-                                                          </label>
-                                                        </div>
-                                                        {subCategory
-                                                          .subchildcategory
-                                                          ?.length > 0 && (
-                                                          <i
-                                                            className={`fa fa-angle-${
-                                                              expandedSubCategories.includes(
+                                                        )
+                                                    )
+                                                    .sort((a, b) =>
+                                                      a.name.localeCompare(b.name)
+                                                    )
+                                                    .map((subCategory) => (
+                                                      <li
+                                                        key={subCategory.id}
+                                                        className="mb-1"
+                                                      >
+                                                        <div className="form-check d-flex justify-content-between align-items-center">
+                                                          <div>
+                                                            <input
+                                                              className="form-check-input"
+                                                              type="checkbox"
+                                                              id={`subcat-${subCategory.id}`}
+                                                              checked={selectedSubCategory?.includes(
                                                                 subCategory.id
-                                                              )
-                                                                ? "down"
-                                                                : "right"
-                                                            } cursor-pointer`}
-                                                            onClick={() =>
-                                                              toggleSubCategoryExpand(
-                                                                subCategory.id
-                                                              )
-                                                            }
-                                                          ></i>
-                                                        )}
-                                                      </div>
-
-                                                      {expandedSubCategories.includes(
-                                                        subCategory.id
-                                                      ) &&
-                                                        subCategory
-                                                          .subchildcategory
-                                                          ?.length > 0 && (
-                                                          <ul className="list-unstyled ms-4 mt-1">
-                                                            {subCategory.subchildcategory
-                                                              .filter(
-                                                                (subSubCat) =>
-                                                                  !categorySearchTerm ||
-                                                                  subSubCat.name
-                                                                    .toLowerCase()
-                                                                    .includes(
-                                                                      categorySearchTerm.toLowerCase()
-                                                                    )
-                                                              )
-                                                              .sort((a, b) =>
-                                                                a.name.localeCompare(
-                                                                  b.name
-                                                                )
-                                                              )
-                                                              .map(
-                                                                (
-                                                                  subSubCategory
-                                                                ) => (
-                                                                  <li
-                                                                    key={
-                                                                      subSubCategory._id
-                                                                    }
-                                                                    className="mb-1"
-                                                                  >
-                                                                    <div className="form-check">
-                                                                      <input
-                                                                        className="form-check-input"
-                                                                        type="checkbox"
-                                                                        id={`subsubcat-${subSubCategory._id}`}
-                                                                        checked={selectedSubSubCategory.includes(
-                                                                          subSubCategory._id
-                                                                        )}
-                                                                        onChange={() =>
-                                                                          handleSubSubCategoryChange(
-                                                                            subSubCategory,
-                                                                            subCategory
-                                                                          )
-                                                                        }
-                                                                      />
-                                                                      <label
-                                                                        className="form-check-label ms-2"
-                                                                        htmlFor={`subsubcat-${subSubCategory._id}`}
-                                                                      >
-                                                                        {
-                                                                          subSubCategory.name
-                                                                        }
-                                                                      </label>
-                                                                    </div>
-                                                                  </li>
-                                                                )
                                                               )}
-                                                          </ul>
-                                                        )}
-                                                    </li>
-                                                  ))}
-                                              </ul>
-                                            )}
+                                                              onChange={() =>
+                                                                handleSubCategoryChange(
+                                                                  subCategory
+                                                                )
+                                                              }
+                                                            />
+                                                            <label
+                                                              className="form-check-label ms-2"
+                                                              htmlFor={`subcat-${subCategory.id}`}
+                                                            >
+                                                              {subCategory.name}
+                                                            </label>
+                                                          </div>
+                                                          {subCategory
+                                                            .subchildcategory
+                                                            ?.length > 0 && (
+                                                              <i
+                                                                className={`fa fa-angle-${expandedSubCategories.includes(
+                                                                  subCategory.id
+                                                                )
+                                                                    ? "down"
+                                                                    : "right"
+                                                                  } cursor-pointer`}
+                                                                onClick={() =>
+                                                                  toggleSubCategoryExpand(
+                                                                    subCategory.id
+                                                                  )
+                                                                }
+                                                              ></i>
+                                                            )}
+                                                        </div>
+
+                                                        {expandedSubCategories.includes(
+                                                          subCategory.id
+                                                        ) &&
+                                                          subCategory
+                                                            .subchildcategory
+                                                            ?.length > 0 && (
+                                                            <ul className="list-unstyled ms-4 mt-1">
+                                                              {subCategory.subchildcategory
+                                                                .filter(
+                                                                  (subSubCat) =>
+                                                                    !categorySearchTerm ||
+                                                                    subSubCat.name
+                                                                      .toLowerCase()
+                                                                      .includes(
+                                                                        categorySearchTerm.toLowerCase()
+                                                                      )
+                                                                )
+                                                                .sort((a, b) =>
+                                                                  a.name.localeCompare(
+                                                                    b.name
+                                                                  )
+                                                                )
+                                                                .map(
+                                                                  (
+                                                                    subSubCategory
+                                                                  ) => (
+                                                                    <li
+                                                                      key={
+                                                                        subSubCategory._id
+                                                                      }
+                                                                      className="mb-1"
+                                                                    >
+                                                                      <div className="form-check">
+                                                                        <input
+                                                                          className="form-check-input"
+                                                                          type="checkbox"
+                                                                          id={`subsubcat-${subSubCategory._id}`}
+                                                                          checked={selectedSubSubCategory.includes(
+                                                                            subSubCategory._id
+                                                                          )}
+                                                                          onChange={() =>
+                                                                            handleSubSubCategoryChange(
+                                                                              subSubCategory,
+                                                                              subCategory
+                                                                            )
+                                                                          }
+                                                                        />
+                                                                        <label
+                                                                          className="form-check-label ms-2"
+                                                                          htmlFor={`subsubcat-${subSubCategory._id}`}
+                                                                        >
+                                                                          {
+                                                                            subSubCategory.name
+                                                                          }
+                                                                        </label>
+                                                                      </div>
+                                                                    </li>
+                                                                  )
+                                                                )}
+                                                            </ul>
+                                                          )}
+                                                      </li>
+                                                    ))}
+                                                </ul>
+                                              )}
                                           </li>
                                         ))}
                                     </li>
@@ -1533,11 +1531,11 @@ export default function affilate() {
                             value={
                               startDate && endDate
                                 ? `${formatDate(startDate)} - ${formatDate(
-                                    endDate
-                                  )}`
+                                  endDate
+                                )}`
                                 : startDate
-                                ? formatDate(startDate)
-                                : ""
+                                  ? formatDate(startDate)
+                                  : ""
                             }
                             readOnly
                           />
@@ -1568,10 +1566,10 @@ export default function affilate() {
                     filters.affiliate_group_id ||
                     filters.end_date ||
                     filters.start_date) && (
-                    <button className="btn btn-primary" onClick={reset}>
-                      Reset
-                    </button>
-                  )}
+                      <button className="btn btn-primary" onClick={reset}>
+                        Reset
+                      </button>
+                    )}
 
                   {/* Action Dropdown for Multiple Selection */}
                   {(user?.role == "brand" || permission("affiliate_group")) &&
@@ -1738,7 +1736,7 @@ export default function affilate() {
                                     }
                                     disabled={
                                       itm.association_status == "pending" ||
-                                      itm.association_status == "not_invite"
+                                        itm.association_status == "not_invite"
                                         ? false
                                         : true
                                     }
@@ -1752,7 +1750,7 @@ export default function affilate() {
                                   <span
                                     className={
                                       itm.association_status == "not_invite" ||
-                                      itm.association_status == "pending"
+                                        itm.association_status == "pending"
                                         ? "checkbox-btn"
                                         : "disable_check"
                                     }
@@ -1840,8 +1838,8 @@ export default function affilate() {
                                       {itm.association_status == "accepted"
                                         ? "Accepted"
                                         : itm.association_status == "not_invite"
-                                        ? "Not Invited"
-                                        : "Pending"}
+                                          ? "Not Invited"
+                                          : "Pending"}
                                     </span>
                                   </span>
                                 </td>
@@ -1851,11 +1849,10 @@ export default function affilate() {
                                 <button
                                   type="button"
                                   onClick={() => statusChange(itm)}
-                                  className={`btn btn-sm ${
-                                    itm?.status === "active"
+                                  className={`btn btn-sm ${itm?.status === "active"
                                       ? "btn-success"
                                       : "btn-danger"
-                                  }`}
+                                    }`}
                                   style={{ minWidth: "74px" }}
                                 >
                                   {itm?.status === "active" ? "Active" : "Inactive"}
@@ -1887,25 +1884,25 @@ export default function affilate() {
                                 <div className="action_icons">
                                   {(user?.role == "brand" ||
                                     permission("affiliate_invite")) && (
-                                    <button
-                                      disabled={
-                                        // itm?.association_status == "pending" ||
-                                        itm?.association_status == "accepted"
-                                          ? true
-                                          : false
-                                      }
-                                      className="btn btn-primary btn_primary"
-                                      onClick={() => {
-                                        handleShow();
-                                        setselectedAffiliteid([itm?.id]);
-                                      }}
-                                    >
-                                      <i
-                                        className="fa fa-plus fa_icns"
-                                        title="Invite"
-                                      ></i>
-                                    </button>
-                                  )}
+                                      <button
+                                        disabled={
+                                          // itm?.association_status == "pending" ||
+                                          itm?.association_status == "accepted"
+                                            ? true
+                                            : false
+                                        }
+                                        className="btn btn-primary btn_primary"
+                                        onClick={() => {
+                                          handleShow();
+                                          setselectedAffiliteid([itm?.id]);
+                                        }}
+                                      >
+                                        <i
+                                          className="fa fa-plus fa_icns"
+                                          title="Invite"
+                                        ></i>
+                                      </button>
+                                    )}
                                   <span
                                     className="btn btn-primary btn_primary"
                                     onClick={() => {
@@ -1923,21 +1920,21 @@ export default function affilate() {
                                   </span>
                                   {(user?.role == "brand" ||
                                     permission("affiliate_group")) && (
-                                    <button
-                                      className="btn btn-primary btn_primary"
-                                      onClick={() => {
-                                        handleGroupShow();
-                                        setselectedAffiliteid(
-                                          itm?.id || itm?._id
-                                        );
-                                      }}
-                                    >
-                                      <i
-                                        className="fa-solid fa-people-group fa_icns"
-                                        title="Add Group"
-                                      ></i>
-                                    </button>
-                                  )}
+                                      <button
+                                        className="btn btn-primary btn_primary"
+                                        onClick={() => {
+                                          handleGroupShow();
+                                          setselectedAffiliteid(
+                                            itm?.id || itm?._id
+                                          );
+                                        }}
+                                      >
+                                        <i
+                                          className="fa-solid fa-people-group fa_icns"
+                                          title="Add Group"
+                                        ></i>
+                                      </button>
+                                    )}
                                   <button
                                     type="button"
                                     className="btn btn-success btn-sm"
@@ -1989,8 +1986,8 @@ export default function affilate() {
                                   <p className="affi_tabbls">
                                     {itm.propertyType?.length > 0
                                       ? itm.propertyType
-                                          .map((dat) => dat?.name)
-                                          .join(",")
+                                        .map((dat) => dat?.name)
+                                        .join(",")
                                       : "--"}
                                   </p>
                                 </td>
@@ -2228,9 +2225,8 @@ export default function affilate() {
         )}
 
         <div
-          className={`paginationWrapper ${
-            !loaging && total > 10 ? "" : "d-none"
-          }`}
+          className={`paginationWrapper ${!loaging && total > 10 ? "" : "d-none"
+            }`}
         >
           <span>
             Show{" "}
@@ -2391,9 +2387,8 @@ export default function affilate() {
                           required
                         />
                         <i
-                          className={`fa ${
-                            showNewPassword ? "fa-eye" : "fa-eye-slash"
-                          } position-absolute top-50 end-0 translate-middle-y me-3`}
+                          className={`fa ${showNewPassword ? "fa-eye" : "fa-eye-slash"
+                            } position-absolute top-50 end-0 translate-middle-y me-3`}
                           style={{ cursor: "pointer" }}
                           onClick={() => setShowNewPassword(!showNewPassword)}
                         ></i>
@@ -2412,9 +2407,8 @@ export default function affilate() {
                           required
                         />
                         <i
-                          className={`fa ${
-                            showConfirmNewPassword ? "fa-eye" : "fa-eye-slash"
-                          } position-absolute top-50 end-0 translate-middle-y me-3`}
+                          className={`fa ${showConfirmNewPassword ? "fa-eye" : "fa-eye-slash"
+                            } position-absolute top-50 end-0 translate-middle-y me-3`}
                           style={{ cursor: "pointer" }}
                           onClick={() =>
                             setShowConfirmNewPassword(!showConfirmNewPassword)

@@ -10,6 +10,11 @@ import { toast } from "react-toastify";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
 import environment from "@/environment";
+import {
+  loadGooglePlacesScript,
+  fetchAddressSuggestions,
+  resolveAddressSuggestion,
+} from "@/utils/addressAutocomplete";
 
 const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
 
@@ -44,6 +49,7 @@ export default function EditAffiliatePage() {
   });
 
   useEffect(() => {
+    loadGooglePlacesScript(environment?.map_api_key);
     ApiClient.get("affiliate-groups", { page: 1, count: 100 }).then((res) => {
       if (res?.success) {
         setGroups(res?.data?.data || res?.data || []);
@@ -106,10 +112,13 @@ export default function EditAffiliatePage() {
       file,
       modelName: "users",
     }).then((res) => {
-        if (res?.success && res?.data?.fullpath) {
-          setForm((prev: any) => ({ ...prev, image: res.data.fullpath }));
-        }
+      if (res?.success && res?.data?.fullpath) {
+        const imgPath = res.data.fullpath.startsWith("images/")
+          ? res.data.fullpath
+          : `images/users/${res.data.fullpath}`;
+        setForm((prev: any) => ({ ...prev, image: imgPath }));
       }
+    }
     );
   };
 
@@ -123,13 +132,8 @@ export default function EditAffiliatePage() {
     }
     locationTimerRef.current = setTimeout(async () => {
       try {
-        const res = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&q=${encodeURIComponent(
-            value
-          )}`
-        );
-        const data = await res.json();
-        setLocationSuggestions(Array.isArray(data) ? data : []);
+        const results = await fetchAddressSuggestions(value);
+        setLocationSuggestions(Array.isArray(results) ? results : []);
         setShowLocationDropdown(true);
       } catch {
         setLocationSuggestions([]);
@@ -137,17 +141,21 @@ export default function EditAffiliatePage() {
     }, 350);
   };
 
-  const handleSelectLocation = (item: any) => {
-    const addr = item?.address || {};
-    setForm((prev: any) => ({
-      ...prev,
-      address: item?.display_name || prev.address,
-      country: addr.country || prev.country,
-      city: addr.city || addr.town || addr.village || addr.county || prev.city,
-      pincode: addr.postcode || prev.pincode,
-    }));
+  const handleSelectLocation = async (item: any) => {
     setShowLocationDropdown(false);
     setLocationSuggestions([]);
+    try {
+      const resolved = await resolveAddressSuggestion(item);
+      setForm((prev: any) => ({
+        ...prev,
+        address: resolved?.address || prev.address,
+        country: resolved?.country || prev.country,
+        city: resolved?.city || prev.city,
+        pincode: resolved?.pincode || prev.pincode,
+      }));
+    } catch {
+      // ignore
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -334,14 +342,15 @@ export default function EditAffiliatePage() {
                         overflowY: "auto",
                       }}
                     >
-                      {locationSuggestions.map((item: any) => (
+                      {locationSuggestions.map((item: any, idx: number) => (
                         <li
-                          key={item.place_id}
+                          key={item.place_id || item.description || idx}
                           className="list-group-item list-group-item-action"
                           style={{ cursor: "pointer", fontSize: "13px" }}
                           onClick={() => handleSelectLocation(item)}
                         >
-                          {item.display_name}
+                          <i className="fa fa-map-marker me-2 text-primary"></i>
+                          {item.description || item.display_name || item.label}
                         </li>
                       ))}
                     </ul>
