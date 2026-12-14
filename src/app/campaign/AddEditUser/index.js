@@ -465,7 +465,7 @@ const AddEditUser = () => {
 
   const getData = (p = {}) => {
     let url = "getallaffiliatelisting";
-    ApiClient.get(url, { brand_id: user?.id || user?._id }).then((res) => {
+    ApiClient.get(url, { role: "affiliate" }).then((res) => {
       if (res.success) {
         const data = res?.data?.map((data) => {
           console.log(data, "jhjhjhj");
