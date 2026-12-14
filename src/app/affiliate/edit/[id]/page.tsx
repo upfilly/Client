@@ -1,13 +1,17 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
+import "react-quill/dist/quill.snow.css";
 import Layout from "../../../components/global/layout";
 import ApiClient from "@/methods/api/apiClient";
 import { toast } from "react-toastify";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
 import environment from "@/environment";
+
+const ReactQuill = dynamic(() => import("react-quill"), { ssr: false });
 
 export default function EditAffiliatePage() {
   const { id } = useParams();
@@ -16,6 +20,9 @@ export default function EditAffiliatePage() {
   const [saving, setSaving] = useState(false);
   const [groups, setGroups] = useState<any[]>([]);
   const [tagInput, setTagInput] = useState("");
+  const [locationSuggestions, setLocationSuggestions] = useState<any[]>([]);
+  const [showLocationDropdown, setShowLocationDropdown] = useState(false);
+  const locationTimerRef = useRef<any>(null);
   const [form, setForm] = useState<any>({
     id: "",
     userName: "",
@@ -96,7 +103,7 @@ export default function EditAffiliatePage() {
       return;
     }
     const formData = new FormData();
-    formData.append("file", file);
+    formData.append("image", file);
     ApiClient.postFormData("upload/image?modelName=users", formData).then(
       (res) => {
         if (res?.success && res?.data?.fullpath) {
@@ -104,6 +111,43 @@ export default function EditAffiliatePage() {
         }
       }
     );
+  };
+
+  const handleLocationChange = (value: string) => {
+    setForm((prev: any) => ({ ...prev, address: value }));
+    if (locationTimerRef.current) clearTimeout(locationTimerRef.current);
+    if (!value || value.trim().length < 2) {
+      setLocationSuggestions([]);
+      setShowLocationDropdown(false);
+      return;
+    }
+    locationTimerRef.current = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&q=${encodeURIComponent(
+            value
+          )}`
+        );
+        const data = await res.json();
+        setLocationSuggestions(Array.isArray(data) ? data : []);
+        setShowLocationDropdown(true);
+      } catch {
+        setLocationSuggestions([]);
+      }
+    }, 350);
+  };
+
+  const handleSelectLocation = (item: any) => {
+    const addr = item?.address || {};
+    setForm((prev: any) => ({
+      ...prev,
+      address: item?.display_name || prev.address,
+      country: addr.country || prev.country,
+      city: addr.city || addr.town || addr.village || addr.county || prev.city,
+      pincode: addr.postcode || prev.pincode,
+    }));
+    setShowLocationDropdown(false);
+    setLocationSuggestions([]);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -202,14 +246,12 @@ export default function EditAffiliatePage() {
                   <label className="form-label fw-semibold">
                     Description<span className="text-danger">*</span>
                   </label>
-                  <textarea
-                    className="form-control"
-                    rows={4}
-                    value={form.description}
-                    onChange={(e) =>
-                      setForm({ ...form, description: e.target.value })
+                  <ReactQuill
+                    theme="snow"
+                    value={form.description || ""}
+                    onChange={(val: string) =>
+                      setForm((prev: any) => ({ ...prev, description: val }))
                     }
-                    required
                   />
                 </div>
 
@@ -270,16 +312,40 @@ export default function EditAffiliatePage() {
                   )}
                 </div>
 
-                <div className="col-md-6">
+                <div className="col-md-6 position-relative">
                   <label className="form-label fw-semibold">Location</label>
                   <input
                     type="text"
                     className="form-control"
                     value={form.address}
-                    onChange={(e) =>
-                      setForm({ ...form, address: e.target.value })
-                    }
+                    onChange={(e) => handleLocationChange(e.target.value)}
+                    onFocus={() => {
+                      if (locationSuggestions.length > 0)
+                        setShowLocationDropdown(true);
+                    }}
+                    placeholder="Search location..."
                   />
+                  {showLocationDropdown && locationSuggestions.length > 0 && (
+                    <ul
+                      className="list-group position-absolute w-100 shadow-sm"
+                      style={{
+                        zIndex: 1050,
+                        maxHeight: "220px",
+                        overflowY: "auto",
+                      }}
+                    >
+                      {locationSuggestions.map((item: any) => (
+                        <li
+                          key={item.place_id}
+                          className="list-group-item list-group-item-action"
+                          style={{ cursor: "pointer", fontSize: "13px" }}
+                          onClick={() => handleSelectLocation(item)}
+                        >
+                          {item.display_name}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
 
                 <div className="col-md-6">
