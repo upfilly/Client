@@ -261,7 +261,9 @@ const Profile = () => {
           <h3 className=''>Basic Information</h3>
           {(meetsApprovalRequirements) && (
             <div className="d-flex align-items-center gap-2">
-              <i className="material-icons text-success" style={{ fontSize: '20px' }}>check_circle</i>
+              {user?.request_status === "accepted" && (
+                <i className="material-icons text-success" style={{ fontSize: '20px' }}>check_circle</i>
+              )}
               {(meetsApprovalRequirements && user?.request_status != "accepted") && <span className="text-success font-weight-bold">Wait for Admin Approval</span>}
             </div>
           )}
