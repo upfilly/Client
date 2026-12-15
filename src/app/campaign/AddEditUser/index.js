@@ -437,7 +437,21 @@ const AddEditUser = () => {
             access_type: value?.access_type,
             description: value?.description,
             documents: value?.documents,
-            affiliate_id: value?.affiliate_id,
+            affiliate_id: Array.isArray(value?.affiliate_id)
+              ? value.affiliate_id
+                  .map(
+                    (itm) =>
+                      itm?.affiliate_id?.id ||
+                      itm?.affiliate_id?._id ||
+                      (typeof itm?.affiliate_id === "string"
+                        ? itm.affiliate_id
+                        : null) ||
+                      itm?.id ||
+                      itm?._id ||
+                      itm
+                  )
+                  .filter(Boolean)
+              : value?.affiliate_id,
             status: value?.status,
             access_type: value?.access_type,
             event_type: value?.event_type,
