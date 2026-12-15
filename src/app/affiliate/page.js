@@ -1883,6 +1883,9 @@ export default function affilate() {
                               <td>
                                 <div className="action_icons">
                                   {(user?.role == "brand" ||
+                                    user?.role == "white_lable" ||
+                                    user?.role == "admin" ||
+                                    Boolean(user?.sub_domain) ||
                                     permission("affiliate_invite")) && (
                                       <button
                                         disabled={
