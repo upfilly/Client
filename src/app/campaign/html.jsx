@@ -514,7 +514,11 @@ const Html = ({
                           <td className="table_dats">
                             <div className="action_icons">
                               {isAllow("editAdmins") &&
-                                permission("campaign_edit") &&
+                                (permission("campaign_edit") ||
+                                  (user?.role !== "affiliate" &&
+                                    (user?.role === "admin" ||
+                                      user?.role === "white_lable" ||
+                                      Boolean(user?.sub_domain)))) &&
                                 !itm.isArchive && (
                                   <a
                                     className="edit_icon action-btn"
@@ -531,7 +535,11 @@ const Html = ({
                                 )}
 
                               {!itm.isArchive &&
-                                permission("campaign_delete") && (
+                                (permission("campaign_delete") ||
+                                  (user?.role !== "affiliate" &&
+                                    (user?.role === "admin" ||
+                                      user?.role === "white_lable" ||
+                                      Boolean(user?.sub_domain)))) && (
                                   <a
                                     className="edit_icon edit-delete"
                                     onClick={() =>
