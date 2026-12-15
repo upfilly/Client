@@ -1709,6 +1709,7 @@ export default function affilate() {
                         </th>
                       )}
                       <th>Account Status</th>
+                      <th>Request Status</th>
                       <th>Featured</th>
                       <th>Creation Date</th>
                       <th>Last Modified</th>
@@ -1857,6 +1858,9 @@ export default function affilate() {
                                 >
                                   {itm?.status === "active" ? "Active" : "Inactive"}
                                 </button>
+                              </td>
+                              <td className="text-capitalize">
+                                {itm?.request_status || "--"}
                               </td>
                               <td>
                                 <div className="form-check form-switch">
