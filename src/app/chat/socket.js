@@ -6,7 +6,7 @@ let SocketURL =
   environment?.chatUrl ||
   "https://upfillychat.inonecall.org/";
 let ConnectSocket = io(SocketURL, {
-  transports: ["websocket"],
+  transports: ["polling", "websocket"],
 });
 
 ConnectSocket.connect();
