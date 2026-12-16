@@ -1893,10 +1893,8 @@ export default function affilate() {
                                     permission("affiliate_invite")) && (
                                       <button
                                         disabled={
-                                          // itm?.association_status == "pending" ||
+                                          itm?.request_status === "rejected" ||
                                           itm?.association_status == "accepted"
-                                            ? true
-                                            : false
                                         }
                                         className="btn btn-primary btn_primary"
                                         onClick={() => {
@@ -1910,7 +1908,9 @@ export default function affilate() {
                                         ></i>
                                       </button>
                                     )}
-                                  <span
+                                  <button
+                                    type="button"
+                                    disabled={itm?.request_status === "rejected"}
                                     className="btn btn-primary btn_primary"
                                     onClick={() => {
                                       history.push(`/chat`);
@@ -1924,10 +1924,12 @@ export default function affilate() {
                                       className="fa fa-comment-o fa_icns"
                                       title="Chat"
                                     ></i>
-                                  </span>
+                                  </button>
                                   {(user?.role == "brand" ||
                                     permission("affiliate_group")) && (
                                       <button
+                                        type="button"
+                                        disabled={itm?.request_status === "rejected"}
                                         className="btn btn-primary btn_primary"
                                         onClick={() => {
                                           handleGroupShow();
@@ -1944,6 +1946,7 @@ export default function affilate() {
                                     )}
                                   <button
                                     type="button"
+                                    disabled={itm?.request_status === "rejected"}
                                     className="btn btn-success btn-sm"
                                     title="Edit Affiliate"
                                     onClick={() =>
@@ -1966,6 +1969,7 @@ export default function affilate() {
                                   </button>
                                   <button
                                     type="button"
+                                    disabled={itm?.request_status === "rejected"}
                                     className="btn btn-warning btn-sm"
                                     title="Reset Password"
                                     onClick={() => openResetPasswordModal(itm)}

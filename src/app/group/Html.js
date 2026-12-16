@@ -59,7 +59,11 @@ const Html = ({
 
             <div className="col-lg-12">
               <div className="d-flex gap-2 flex-wrap filterFlex phView align-items-center   justify-content-end">
-                {permission("group_add") && (
+                {(permission("group_add") ||
+                  (user?.role !== "affiliate" &&
+                    (user?.role === "admin" ||
+                      user?.role === "white_lable" ||
+                      Boolean(user?.sub_domain)))) && (
                   <a
                     className="btn btn-primary ms-2 px-3"
                     onClick={(e) => add()}
@@ -198,7 +202,11 @@ const Html = ({
                               </td>
                               <td>
                                 <div className="action_icons">
-                                  {permission("group_edit") && (
+                                  {(permission("group_edit") ||
+                                    (user?.role !== "affiliate" &&
+                                      (user?.role === "admin" ||
+                                        user?.role === "white_lable" ||
+                                        Boolean(user?.sub_domain)))) && (
                                     <a
                                       className="edit_icon edit-main"
                                       title="Edit"
@@ -221,7 +229,11 @@ const Html = ({
                                     </a>
                                   )}
 
-                                  {permission("group_delete") && (
+                                  {(permission("group_delete") ||
+                                    (user?.role !== "affiliate" &&
+                                      (user?.role === "admin" ||
+                                        user?.role === "white_lable" ||
+                                        Boolean(user?.sub_domain)))) && (
                                     <a
                                       className="edit_icon delete-btn"
                                       onClick={() => deleteItem(itm.id)}
