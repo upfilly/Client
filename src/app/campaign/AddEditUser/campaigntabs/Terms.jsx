@@ -137,6 +137,7 @@ YOU ACKNOWLEDGE THAT YOU HAVE READ THIS AGREEMENT AND AGREE TO ALL ITS TERMS AND
               className="form-check-input"
               type="checkbox"
               id="agreeTerms"
+              checked={Boolean(isAgreed)}
               onChange={(e) => {
                 setIsAgreed(!isAgreed);
                 onAcceptTerms(e.target.checked);

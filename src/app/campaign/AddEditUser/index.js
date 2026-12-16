@@ -360,6 +360,10 @@ const AddEditUser = () => {
       delete value?.affiliate_id;
     }
 
+    if (!value?.tier_calculation_type) {
+      delete value.tier_calculation_type;
+    }
+
     delete value.confirmPassword;
     loader(true);
     // console.log("Sending:", value.customparameter, typeof value.customparameter); 
