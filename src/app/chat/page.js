@@ -755,7 +755,10 @@ export default function Chat() {
                         </h3>
                       </div>
                       <div className="msg_info  hide_icon_Group b-none">
-                        {user?.role == "brand" && (
+                        {(user?.role == "brand" ||
+                          user?.role == "white_lable" ||
+                          user?.role == "admin" ||
+                          Boolean(user?.sub_domain)) && (
                           <button
                             className=" btn-primary py-1 btn-sm"
                             onClick={handleShow}
@@ -1165,7 +1168,10 @@ export default function Chat() {
                         </h3>
                       </div>
                       <div className="msg_info  hide_icon_Group b-none">
-                        {user?.role == "brand" && (
+                        {(user?.role == "brand" ||
+                          user?.role == "white_lable" ||
+                          user?.role == "admin" ||
+                          Boolean(user?.sub_domain)) && (
                           <button
                             className=" btn-primary py-1 btn-sm"
                             onClick={handleShow}
