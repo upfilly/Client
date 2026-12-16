@@ -269,7 +269,7 @@ const Profile = () => {
           )}
         </div>
         <div className='d-flex gap-3 align-items-center'>
-          {(!meetsApprovalRequirements && missingRequirements.length > 0 && user?.request_status != "accepted") && (
+          {(user?.role === "affiliate" && !meetsApprovalRequirements && missingRequirements.length > 0 && user?.request_status != "accepted") && (
             <button className="btn btn-warning profiles" onClick={handleApprovalPromptShow}>
               <i className="material-icons prob" title="Requirements">info</i>
               Approval Requirements

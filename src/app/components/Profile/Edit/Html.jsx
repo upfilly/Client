@@ -629,20 +629,24 @@ const Html = ({
                     </div>
                     <div className='card-body'>
                       <div className='row'>
-                        <div className="col-md-12 mb-3 custom-dropdown">
-                          <div className='w-100'>
-                            <label className='d-block'>Select Category<span className="star">*</span></label>
-                            <div className="drops category-input">
-                              <MultiSelectDropdown
-                                isOpen={isOpen}
-                                setIsOpen={setIsOpen}
-                                data={categories}
-                                selectedItems={selectedItems}
-                                setSelectedItems={setSelectedItems}
-                              />
+                        {user?.role !== "admin" &&
+                          user?.role !== "white_lable" &&
+                          !user?.sub_domain && (
+                            <div className="col-md-12 mb-3 custom-dropdown">
+                              <div className='w-100'>
+                                <label className='d-block'>Select Category<span className="star">*</span></label>
+                                <div className="drops category-input">
+                                  <MultiSelectDropdown
+                                    isOpen={isOpen}
+                                    setIsOpen={setIsOpen}
+                                    data={categories}
+                                    selectedItems={selectedItems}
+                                    setSelectedItems={setSelectedItems}
+                                  />
+                                </div>
+                              </div>
                             </div>
-                          </div>
-                        </div>
+                          )}
 
                         {user?.role == 'affiliate' &&
                           <div className='col-12 col-sm-12 col-md-6 mb-3 custom-dropdown'>
