@@ -513,12 +513,23 @@ export default function Chat() {
       // if(user?.id == data?._doc?.sender){
       //   setChat(prevChat => [...prevChat, payload]);
       // }
-      if (localStorage.getItem("roomId") == data?._doc?.room_id) {
+    const handleReceiveMessage = (data) => {
+      console.log("[Socket] receive-message:", data);
+      const payload = {
+        ...data?._doc,
+        ...data,
+        _doc: data?._doc || data,
+      };
+      const incomingRoomId = data?._doc?.room_id || data?.room_id;
+      if (localStorage.getItem("roomId") == incomingRoomId) {
         setChat((prevChat) => [...prevChat, payload]);
       }
     };
 
     ConnectSocket.on("receive-message", handleReceiveMessage);
+    return () => {
+      ConnectSocket.off("receive-message", handleReceiveMessage);
+    };
   }, []);
 
   useEffect(() => {
@@ -529,7 +540,10 @@ export default function Chat() {
   }, []);
 
   useEffect(() => {
-    ConnectSocket.emit("user-online", { user_id: user?.id });
+    ConnectSocket.emit("user-online", {
+      user_id: user?.id,
+      ...(user?.sub_domain ? { tenant: user.sub_domain } : {}),
+    });
     ConnectSocket.on(`user-online`, (data) => {
       const newdata = data?.data?.user_id;
       setIsOnline(true);
@@ -541,6 +555,7 @@ export default function Chat() {
     const payload = {
       room_id: jId,
       user_id: user.id,
+      ...(user?.sub_domain ? { tenant: user.sub_domain } : {}),
     };
     ConnectSocket.emit("join-room", payload);
   };
