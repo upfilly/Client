@@ -1926,6 +1926,9 @@ export default function affilate() {
                                     ></i>
                                   </button>
                                   {(user?.role == "brand" ||
+                                    user?.role == "white_lable" ||
+                                    user?.role == "admin" ||
+                                    Boolean(user?.sub_domain) ||
                                     permission("affiliate_group")) && (
                                       <button
                                         type="button"
