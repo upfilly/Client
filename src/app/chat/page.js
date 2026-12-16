@@ -581,6 +581,7 @@ export default function Chat() {
           const payload = {
             room_id: roomId,
             type: "TEXT",
+            sender: user.id,
             content: isImage
               ? `images/users/${image}`
               : `documents/${res?.data?.imagePath}`,
