@@ -1233,14 +1233,14 @@ const Html = ({
                   setRegionIsOpen(false);
                 }}
               >
-                {!isTermsAccepted && (
+                {!(isTermsAccepted || isAgreed) && (
                   <p className="text-danger">
                     *Accept terms and conditions of legal terms
                   </p>
                 )}
                 <button
                   type="submit"
-                  disabled={!isTermsAccepted}
+                  disabled={!(isTermsAccepted || isAgreed)}
                   className="btn btn-primary"
                 >
                   Save
