@@ -5,7 +5,7 @@ let SocketURL =
   process.env.NEXT_PUBLIC_CHAT_URL ||
   environment?.chatUrl ||
   environment?.api ||
-  "https://chat.upfilly.com/";
+  "https://upfillychat.inonecall.org/";
 let ConnectSocket = io(SocketURL, {
   transports: ["websocket"],
 });
