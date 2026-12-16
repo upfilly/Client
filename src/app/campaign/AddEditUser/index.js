@@ -474,7 +474,8 @@ const AddEditUser = () => {
             regions: value?.region,
             countries: value?.region_continents,
           });
-          setIsTieredCommissionsEnabled(value?.tiered_commission_enabled)
+          setIsTieredCommissionsEnabled(value?.tiered_commission_enabled);
+          setIsAgreed(Boolean(value?.islegal));
         }
         loader(false);
       });
