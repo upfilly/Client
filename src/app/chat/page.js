@@ -495,30 +495,21 @@ export default function Chat() {
 
   useEffect(() => {
     const handleReceiveMessage = (newdata) => {
-      const data = newdata.data;
+      console.log("[Socket] receive-message:", newdata);
+      const data = newdata?.data || newdata;
       const payload = {
         sender_name: data?.sender_name,
         sender_image: data?.image,
         chat_file: data?._doc?.chat_file,
-        content: data?._doc?.content,
-        createdAt: data?._doc?.createdAt,
-        invitation_id: data?._doc?.invitation_id,
-        media: data?._doc?.media,
-        room_id: data?._doc?.room_id,
-        sender: data?._doc?.sender,
-        type: data?._doc?.type,
-        updatedAt: data?._doc?.updatedAt,
-        _id: data?._doc?._id,
-      };
-      // if(user?.id == data?._doc?.sender){
-      //   setChat(prevChat => [...prevChat, payload]);
-      // }
-    const handleReceiveMessage = (data) => {
-      console.log("[Socket] receive-message:", data);
-      const payload = {
-        ...data?._doc,
-        ...data,
-        _doc: data?._doc || data,
+        content: data?._doc?.content ?? data?.content,
+        createdAt: data?._doc?.createdAt ?? data?.createdAt,
+        invitation_id: data?._doc?.invitation_id ?? data?.invitation_id,
+        media: data?._doc?.media ?? data?.media,
+        room_id: data?._doc?.room_id ?? data?.room_id,
+        sender: data?._doc?.sender ?? data?.sender,
+        type: data?._doc?.type ?? data?.type,
+        updatedAt: data?._doc?.updatedAt ?? data?.updatedAt,
+        _id: data?._doc?._id ?? data?._id,
       };
       const incomingRoomId = data?._doc?.room_id || data?.room_id;
       if (localStorage.getItem("roomId") == incomingRoomId) {
