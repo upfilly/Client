@@ -175,6 +175,11 @@ const AddEditUser = () => {
                     setDateRange([new Date(payload?.start_date),
                         new Date(payload?.end_date)])
                     setform({ ...payload })
+                    setSelectedItems({
+                        categories: value?.category_id || [],
+                        subCategories: value?.sub_category_id || [],
+                        subSubCategories: value?.sub_child_category_id || [],
+                    });
                 }
                 loader(false)
             })
