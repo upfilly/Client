@@ -139,7 +139,11 @@ const Html = ({
           </div>
 
           {user?.role == "affiliate" ||
-          permission("marketplace_product_add") ? (
+          (permission("marketplace_product_add") ||
+            user?.role === "admin" ||
+            user?.role === "white_lable" ||
+            user?.role === "affiliate" ||
+            Boolean(user?.sub_domain)) ? (
             <>
               <a className="btn btn-primary set_reset" onClick={(e) => add()}>
                 <i className="fa fa-plus mr-1"></i> Add Offers
@@ -174,7 +178,11 @@ const Html = ({
                     Created Date{filters?.sorder === "asc" ? "↑" : "↓"}
                   </th>
                   {(user?.role == "affiliate" ||
-                    permission("marketplace_product_edit")) && (
+                    (permission("marketplace_product_edit") ||
+                      user?.role === "admin" ||
+                      user?.role === "white_lable" ||
+                      user?.role === "affiliate" ||
+                      Boolean(user?.sub_domain))) && (
                     <th scope="col" className="table_data">
                       Action
                     </th>
@@ -221,7 +229,11 @@ const Html = ({
                           {datepipeModel.date(itm.createdAt)}
                         </td>
                         {/* dropdown */}
-                        {permission("marketplace_product_edit") && (
+                        {(permission("marketplace_product_edit") ||
+                          user?.role === "admin" ||
+                          user?.role === "white_lable" ||
+                          user?.role === "affiliate" ||
+                          Boolean(user?.sub_domain)) && (
                           <td className="table_dats">
                             <div className="action_icons">
                               {isAllow("editAdmins") ||
