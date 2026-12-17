@@ -102,7 +102,7 @@ export default function MarketPlaceDetail() {
                              
                                 </div>
 
-                                {(user?.role == 'brand' || permission("make_offer_add")) && <div className="rightimg">
+                                {(user?.role == 'brand' || user?.role == 'white_lable' || user?.role == 'admin' || Boolean(user?.sub_domain) || permission("make_offer_add")) && <div className="rightimg">
                                     <div className="btn_offers d-flex justify-content-end">
                                         {data?.isSubmitted ?
                                             <button className="btn-cancel" disabled>Offer Sent</button>
