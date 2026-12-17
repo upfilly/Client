@@ -225,7 +225,6 @@ const Html = ({
                         </label>
                         <div className="select_row select_arrowbx  custom-dropdown">
                           <MultiSelectDropdown
-                            key={form?.payment_model?.join(",") || "empty"}
                             id="statusDropdown"
                             className=""
                             displayValue="name"
@@ -270,7 +269,6 @@ const Html = ({
                         </label>
                         <div className="select_row select_arrowbx custom-dropdown">
                           <MultiSelectDropdown
-                            key={form?.payment_model?.join(",") || "empty"}
                             id="statusDropdown"
                             displayValue="name"
                             placeholder="Select Opportunity"
@@ -335,7 +333,6 @@ const Html = ({
                         </label>
                         <div className="select_row selectmultiple select_arrowbx custom-dropdown">
                           <MultiSelectDropdown
-                            key={form?.payment_model?.join(",") || "empty"}
                             id="statusDropdown"
                             displayValue="name"
                             placeholder="Select category"
