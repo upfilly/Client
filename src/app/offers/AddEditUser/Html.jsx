@@ -333,7 +333,7 @@ const Html = ({
                         </label>
                         <div className="select_row selectmultiple select_arrowbx custom-dropdown">
                           <MultiSelectDropdown
-                            id="statusDropdown"
+                            id="paymentModelDropdown"
                             displayValue="name"
                             placeholder="Select category"
                             intialValue={form?.payment_model}
