@@ -509,6 +509,47 @@ const Detail = () => {
                 </div>
               </div>
             </div>
+
+            {/* Account Details Section */}
+            <div className="col-12 mt-4">
+              <div className="card">
+                <div className="card-header">
+                  <h6>Account Details</h6>
+                </div>
+                <div className="card-body">
+                  {renderRow(
+                    "Payment Method Type",
+                    data?.paymentMethodType
+                      ? data.paymentMethodType.replace(/_/g, " ")
+                      : "--"
+                  )}
+                  {data?.paypal_details?.paypal_email &&
+                    renderRow("PayPal Email", data.paypal_details.paypal_email)}
+                  {data?.bank_details && (
+                    <>
+                      {renderRow(
+                        "Account Holder Name",
+                        data.bank_details.account_holder_name || "--"
+                      )}
+                      {renderRow("Bank Name", data.bank_details.bank_name || "--")}
+                      {renderRow(
+                        "Account Number",
+                        data.bank_details.account_number || "--"
+                      )}
+                      {renderRow("IFSC Code", data.bank_details.ifsc_code || "--")}
+                      {renderRow(
+                        "SWIFT / BIC Code",
+                        data.bank_details.swift_bic_code || "--"
+                      )}
+                      {renderRow(
+                        "Branch Name",
+                        data.bank_details.branch_name || "--"
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
