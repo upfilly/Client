@@ -97,8 +97,6 @@ const Detail = () => {
             `Affiliate ${isAccept ? "accepted" : "rejected"} successfully`
         );
         getDetail(id);
-      } else {
-        toast.error(res?.message || "Failed to update affiliate status");
       }
     } catch (err) {
       toast.error("An error occurred while updating affiliate status");

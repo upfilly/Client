@@ -391,7 +391,37 @@ const Profile = () => {
               <div className="col-12 col-sm-6 col-md-6 col-lg-6">
                 <div className='inputFlexs width400'>
                   <label>Phone:</label>
-                  <p className="profile_data">{data && data?.activeUser?.phone}</p>
+                  <p className="profile_data">
+                    {(() => {
+                      const raw = String(data?.activeUser?.phone || "").trim();
+                      const dial = String(data?.activeUser?.dialCode || "").trim();
+                      const flagMap: Record<string, string> = {
+                        "+1": "🇺🇸",
+                        "+44": "🇬🇧",
+                        "+91": "🇮🇳",
+                        "+33": "🇫🇷",
+                        "+34": "🇪🇸",
+                        "+49": "🇩🇪",
+                        "+61": "🇦🇺",
+                        "+971": "🇦🇪",
+                      };
+                      const code =
+                        dial ||
+                        Object.keys(flagMap)
+                          .sort((a, b) => b.length - a.length)
+                          .find((c) => raw.startsWith(c)) ||
+                        "";
+                      const flag = flagMap[code] || "🌐";
+                      const rest = code && raw.startsWith(code) ? raw.slice(code.length).replace(/\D/g, "") : raw.replace(/\D/g, "");
+                      const formatted =
+                        code === "+1" && rest.length === 10
+                          ? `+1 (${rest.slice(0, 3)}) ${rest.slice(3, 6)}-${rest.slice(6)}`
+                          : code && rest
+                            ? `${code} ${rest}`
+                            : raw;
+                      return `${flag} ${formatted}`;
+                    })()}
+                  </p>
                 </div>
               </div>}
           </div>
