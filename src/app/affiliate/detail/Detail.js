@@ -94,7 +94,7 @@ const Detail = () => {
       if (res?.success) {
         toast.success(
           res?.message ||
-            `Affiliate ${isAccept ? "accepted" : "rejected"} successfully`
+          `Affiliate ${isAccept ? "accepted" : "rejected"} successfully`
         );
         getDetail(id);
       }
@@ -141,8 +141,8 @@ const Detail = () => {
       : []),
     ...(Array.isArray(data?.affiliate_website)
       ? data.affiliate_website.filter(
-          (w) => w && w !== data?.website && w !== data?.company_website
-        )
+        (w) => w && w !== data?.website && w !== data?.company_website
+      )
       : []),
   ];
   const wl = data?.whitelabel_details;
@@ -238,13 +238,12 @@ const Detail = () => {
                   {renderRow(
                     "Status",
                     <span
-                      className={`badge ${
-                        data?.request_status === "accepted"
+                      className={`badge ${data?.request_status === "accepted"
                           ? "bg-success"
                           : data?.request_status === "rejected"
-                          ? "bg-danger"
-                          : "bg-warning text-dark"
-                      }`}
+                            ? "bg-danger"
+                            : "bg-warning text-dark"
+                        }`}
                     >
                       {formatRequestStatus(data?.request_status)}
                     </span>,

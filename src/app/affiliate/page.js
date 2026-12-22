@@ -1764,16 +1764,10 @@ export default function affilate() {
                                     className="d-flex align-items-center name-img-wrapper"
                                     onClick={(e) => view(itm._id || itm.id)}
                                   >
-                                    {itm?.image ? (
+                                    {itm?.image && (
                                       <img
                                         className="person-img"
                                         src={`${environment?.api}/${itm?.image}`}
-                                        alt=""
-                                      ></img>
-                                    ) : (
-                                      <img
-                                        className="person-img"
-                                        src="/assets/img/likjh.jpeg"
                                         alt=""
                                       ></img>
                                     )}
