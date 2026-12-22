@@ -1217,8 +1217,10 @@ export default function Chat() {
                               </h5>
                               {!activeData?.room_name ? (
                                 <span>
-                                  {activeUser?.[0]?.isOnline == "true" ||
-                                  activeUser?.[0]?.user_id == onlineUserId
+                                  {(activeUser?.[0]?.isOnline === true ||
+                                    activeUser?.[0]?.isOnline === "true" ||
+                                    activeUser?.[0]?.user_id == onlineUserId) &&
+                                  activeUser?.[0]?.user_id != offlineUserId
                                     ? "online"
                                     : "offline"}
                                 </span>

@@ -65,7 +65,8 @@ textarea#textarea.txarescls {
     font-size: 13px;
     font-weight: 600;
     color: #0a5d79;
-    word-break: break-all;
+    word-break: break-word;
+    overflow-wrap: break-word;
 }
 
 .profiledetailscls {
