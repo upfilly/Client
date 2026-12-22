@@ -198,6 +198,15 @@ const Html = ({
                   </i>
                   <span className="side_head">Notifications Settings</span>
                 </ListItemLink>
+                <ListItemLink
+                  to="/shopify-integration"
+                  title="Shopify Integration"
+                >
+                  <i className="material-icons svg_iconbx" title="shopify">
+                    storefront
+                  </i>
+                  <span className="side_head">Shopify Integration</span>
+                </ListItemLink>
               </div>
             </>
           ) : (
