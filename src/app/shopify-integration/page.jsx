@@ -42,16 +42,19 @@ export default function ShopifyIntegrationPage() {
 
   const handleConnect = (e) => {
     e.preventDefault();
-    const trimmed = shopDomain.trim();
-    if (!trimmed) {
+    let normalized = shopDomain.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/+$/, "");
+    if (!normalized) {
       toast.error("Please enter your Shopify store domain (e.g. my-store.myshopify.com)");
       return;
+    }
+    if (!normalized.includes(".")) {
+      normalized = `${normalized}.myshopify.com`;
     }
 
     setSubmitting(true);
     const returnUrl = `${window.location.origin}/shopify-integration`;
     ApiClient.post("api/whitelabel/shopify/connect", {
-      shop_domain: trimmed,
+      shop_domain: normalized,
       return_url: returnUrl,
       reconnect: connected,
     })
