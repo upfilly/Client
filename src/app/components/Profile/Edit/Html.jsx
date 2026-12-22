@@ -630,8 +630,7 @@ const Html = ({
                     <div className='card-body'>
                       <div className='row'>
                         {user?.role !== "admin" &&
-                          user?.role !== "white_lable" &&
-                          !user?.sub_domain && (
+                          user?.role !== "white_lable" && (
                             <div className="col-md-12 mb-3 custom-dropdown">
                               <div className='w-100'>
                                 <label className='d-block'>Select Category<span className="star">*</span></label>
