@@ -126,7 +126,16 @@ const EditProfile = () => {
 
   useEffect(() => {
     if (!form?.dialCode) {
-      setForm((prevForm) => ({ ...prevForm, dialCode: "+1" }));
+      const digits = String(form?.mobileNo || "").replace(/\D/g, "");
+      if (digits.length > 10 && digits.startsWith("91")) {
+        setForm((prevForm) => ({
+          ...prevForm,
+          dialCode: "+91",
+          mobileNo: digits.slice(2),
+        }));
+      } else {
+        setForm((prevForm) => ({ ...prevForm, dialCode: "+1" }));
+      }
     }
   }, [form?.dialCode]);
 

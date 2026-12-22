@@ -405,14 +405,23 @@ const Profile = () => {
                         "+61": "🇦🇺",
                         "+971": "🇦🇪",
                       };
-                      const code =
-                        dial ||
-                        Object.keys(flagMap)
-                          .sort((a, b) => b.length - a.length)
-                          .find((c) => raw.startsWith(c)) ||
-                        "";
+                      const matchedCode = Object.keys(flagMap)
+                        .sort((a, b) => b.length - a.length)
+                        .find(
+                          (c) =>
+                            raw.startsWith(c) ||
+                            (!raw.startsWith("+") &&
+                              raw.length > 10 &&
+                              raw.startsWith(c.slice(1)))
+                        );
+                      const code = dial || matchedCode || "";
                       const flag = flagMap[code] || "🌐";
-                      const rest = code && raw.startsWith(code) ? raw.slice(code.length).replace(/\D/g, "") : raw.replace(/\D/g, "");
+                      const digits = raw.replace(/\D/g, "");
+                      const codeDigits = code.replace(/\D/g, "");
+                      const rest =
+                        codeDigits && digits.startsWith(codeDigits) && digits.length > codeDigits.length
+                          ? digits.slice(codeDigits.length)
+                          : digits;
                       const formatted =
                         code === "+1" && rest.length === 10
                           ? `+1 (${rest.slice(0, 3)}) ${rest.slice(3, 6)}-${rest.slice(6)}`
