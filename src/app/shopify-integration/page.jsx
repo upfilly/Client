@@ -10,20 +10,33 @@ export default function ShopifyIntegrationPage() {
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [togglingTracking, setTogglingTracking] = useState(false);
   const [connected, setConnected] = useState(false);
   const [store, setStore] = useState(null);
+  const [syncStatus, setSyncStatus] = useState(null);
+  const [trackingStatus, setTrackingStatus] = useState(null);
   const [shopDomain, setShopDomain] = useState("");
 
-  const fetchStatus = () => {
+  const fetchAll = () => {
     setLoading(true);
-    ApiClient.get("api/whitelabel/shopify/status")
-      .then((res) => {
-        if (res?.success) {
-          setConnected(Boolean(res?.data?.connected));
-          setStore(res?.data?.store || null);
+    Promise.allSettled([
+      ApiClient.get("api/shopify/status"),
+      ApiClient.get("api/shopify/sync-status"),
+      ApiClient.get("api/shopify/tracking/status"),
+    ])
+      .then(([statusRes, syncRes, trackingRes]) => {
+        if (statusRes.status === "fulfilled" && statusRes.value?.success) {
+          setConnected(Boolean(statusRes.value?.data?.connected));
+          setStore(statusRes.value?.data?.store || null);
+        }
+        if (syncRes.status === "fulfilled" && syncRes.value?.success) {
+          setSyncStatus(syncRes.value?.data || null);
+        }
+        if (trackingRes.status === "fulfilled" && trackingRes.value?.success) {
+          setTrackingStatus(trackingRes.value?.data || null);
         }
       })
-      .catch(() => {})
       .finally(() => setLoading(false));
   };
 
@@ -37,14 +50,20 @@ export default function ShopifyIntegrationPage() {
           : "Shopify store connected successfully."
       );
     }
-    fetchStatus();
+    fetchAll();
   }, [searchParams]);
 
   const handleConnect = (e) => {
     e.preventDefault();
-    let normalized = shopDomain.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/+$/, "");
+    let normalized = shopDomain
+      .trim()
+      .toLowerCase()
+      .replace(/^https?:\/\//, "")
+      .replace(/\/+$/, "");
     if (!normalized) {
-      toast.error("Please enter your Shopify store domain (e.g. my-store.myshopify.com)");
+      toast.error(
+        "Please enter your Shopify store domain (e.g. my-store.myshopify.com)"
+      );
       return;
     }
     if (!normalized.includes(".")) {
@@ -53,8 +72,8 @@ export default function ShopifyIntegrationPage() {
 
     setSubmitting(true);
     const returnUrl = `${window.location.origin}/shopify-integration`;
-    ApiClient.post("api/whitelabel/shopify/connect", {
-      shop_domain: normalized,
+    ApiClient.post("api/shopify/connect", {
+      shop: normalized,
       return_url: returnUrl,
       reconnect: connected,
     })
@@ -74,12 +93,14 @@ export default function ShopifyIntegrationPage() {
 
   const handleDisconnect = () => {
     setSubmitting(true);
-    ApiClient.delete("api/whitelabel/shopify/disconnect")
+    ApiClient.delete("api/shopify/disconnect")
       .then((res) => {
         if (res?.success) {
           toast.success(res?.message || "Shopify store disconnected.");
           setConnected(false);
           setStore(null);
+          setSyncStatus(null);
+          setTrackingStatus(null);
         } else {
           toast.error(res?.message || "Failed to disconnect Shopify store.");
         }
@@ -90,11 +111,53 @@ export default function ShopifyIntegrationPage() {
       .finally(() => setSubmitting(false));
   };
 
+  const handleSyncProducts = () => {
+    setSyncing(true);
+    ApiClient.post("api/shopify/sync/products", { limit: 50, max_pages: 20 })
+      .then((res) => {
+        if (res?.success) {
+          toast.success(res?.message || "Shopify products synced successfully.");
+          fetchAll();
+        } else {
+          toast.error(res?.message || "Product synchronization failed.");
+        }
+      })
+      .catch(() => {
+        toast.error("Product synchronization failed.");
+      })
+      .finally(() => setSyncing(false));
+  };
+
+  const handleToggleTracking = () => {
+    const nextEnabled = !Boolean(trackingStatus?.tracking_enabled);
+    setTogglingTracking(true);
+    ApiClient.put("api/shopify/tracking/settings", {
+      tracking_enabled: nextEnabled,
+    })
+      .then((res) => {
+        if (res?.success) {
+          toast.success(
+            `Shopify tracking ${nextEnabled ? "enabled" : "disabled"}.`
+          );
+          setTrackingStatus((prev) => ({
+            ...(prev || {}),
+            tracking_enabled: nextEnabled,
+          }));
+        } else {
+          toast.error(res?.message || "Failed to update tracking settings.");
+        }
+      })
+      .catch(() => {
+        toast.error("Failed to update tracking settings.");
+      })
+      .finally(() => setTogglingTracking(false));
+  };
+
   return (
     <Layout
-      handleKeyPress={() => {}}
-      setFilter={() => {}}
-      reset={() => {}}
+      handleKeyPress={() => { }}
+      setFilter={() => { }}
+      reset={() => { }}
       filter={{}}
       name="Shopify Integration"
       filters={{}}
@@ -105,9 +168,8 @@ export default function ShopifyIntegrationPage() {
             <h4 className="mb-0">Shopify Store Integration</h4>
             {!loading && (
               <span
-                className={`badge ${
-                  connected ? "bg-success" : "bg-secondary"
-                }`}
+                className={`badge ${connected ? "bg-success" : "bg-secondary"
+                  }`}
               >
                 {connected ? "Connected" : "Not Connected"}
               </span>
@@ -116,45 +178,105 @@ export default function ShopifyIntegrationPage() {
 
           <div className="card-body p-4">
             {loading ? (
-              <p className="text-muted mb-0">Loading Shopify connection status...</p>
+              <p className="text-muted mb-0">
+                Loading Shopify connection status...
+              </p>
             ) : connected && store ? (
               <div>
                 <div className="row g-3 mb-4">
-                  <div className="col-md-6">
+                  <div className="col-md-4">
                     <label className="text-muted small d-block">Store Name</label>
                     <div className="fw-semibold">{store.shop_name || "--"}</div>
                   </div>
-                  <div className="col-md-6">
+                  <div className="col-md-4">
                     <label className="text-muted small d-block">Shop Domain</label>
                     <div className="fw-semibold">{store.shop_domain || "--"}</div>
                   </div>
-                  <div className="col-md-6">
-                    <label className="text-muted small d-block">Shopify Shop ID</label>
-                    <div className="fw-semibold">{store.shopify_shop_id || "--"}</div>
-                  </div>
-                  <div className="col-md-6">
-                    <label className="text-muted small d-block">Granted Scopes</label>
+                  <div className="col-md-4">
+                    <label className="text-muted small d-block">
+                      Connection Date
+                    </label>
                     <div className="fw-semibold">
-                      {Array.isArray(store.granted_scopes)
-                        ? store.granted_scopes.join(", ")
-                        : store.granted_scopes || "--"}
+                      {store.connected_at
+                        ? new Date(store.connected_at).toLocaleString()
+                        : "--"}
+                    </div>
+                  </div>
+                  <div className="col-md-4">
+                    <label className="text-muted small d-block">
+                      Last Product Sync
+                    </label>
+                    <div className="fw-semibold">
+                      {store.last_synced_at || syncStatus?.last_synced_at
+                        ? new Date(
+                          store.last_synced_at || syncStatus?.last_synced_at
+                        ).toLocaleString()
+                        : "Never"}
+                    </div>
+                  </div>
+                  <div className="col-md-4">
+                    <label className="text-muted small d-block">
+                      Product Sync Status
+                    </label>
+                    <div className="fw-semibold text-capitalize">
+                      {syncStatus?.status || syncStatus?.sync_status || "Idle"}
+                    </div>
+                  </div>
+                  <div className="col-md-4">
+                    <label className="text-muted small d-block">
+                      Tracking Integration
+                    </label>
+                    <div className="d-flex align-items-center gap-2">
+                      <span
+                        className={`badge ${trackingStatus?.tracking_enabled
+                            ? "bg-success"
+                            : "bg-secondary"
+                          }`}
+                      >
+                        {trackingStatus?.tracking_enabled
+                          ? "Enabled"
+                          : "Disabled"}
+                      </span>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-primary"
+                        disabled={togglingTracking}
+                        onClick={handleToggleTracking}
+                      >
+                        {togglingTracking
+                          ? "Updating..."
+                          : trackingStatus?.tracking_enabled
+                            ? "Disable"
+                            : "Enable"}
+                      </button>
                     </div>
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  className="btn btn-danger"
-                  disabled={submitting}
-                  onClick={handleDisconnect}
-                >
-                  {submitting ? "Disconnecting..." : "Disconnect Store"}
-                </button>
+                <div className="d-flex gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={syncing || submitting}
+                    onClick={handleSyncProducts}
+                  >
+                    {syncing ? "Syncing Products..." : "Manual Sync Products"}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-danger"
+                    disabled={submitting || syncing}
+                    onClick={handleDisconnect}
+                  >
+                    {submitting ? "Disconnecting..." : "Disconnect Store"}
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleConnect} style={{ maxWidth: "520px" }}>
                 <p className="text-muted">
-                  Connect your Shopify store via OAuth 2.0 to sync products and orders.
+                  Connect your existing Shopify store via OAuth 2.0 to sync
+                  products, orders, and tracking.
                 </p>
                 <div className="mb-3">
                   <label htmlFor="shopDomain" className="form-label fw-semibold">
@@ -175,7 +297,9 @@ export default function ShopifyIntegrationPage() {
                   className="btn btn-primary"
                   disabled={submitting}
                 >
-                  {submitting ? "Redirecting to Shopify..." : "Connect Shopify Store"}
+                  {submitting
+                    ? "Redirecting to Shopify..."
+                    : "Connect Shopify Store"}
                 </button>
               </form>
             )}
