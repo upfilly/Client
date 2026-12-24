@@ -161,7 +161,6 @@ const Html = ({ settingData, Logout }) => {
                     {user?.request_status !== "accepted" &&
                       user?.role !== "admin" &&
                       user?.role !== "white_lable" &&
-                      user?.role !== "white_label" &&
                       user?.role !== "merchant" && (
                       <div className="verification-badge">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
