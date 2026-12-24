@@ -155,9 +155,9 @@ export default function ShopifyIntegrationPage() {
 
   return (
     <Layout
-      handleKeyPress={() => { }}
-      setFilter={() => { }}
-      reset={() => { }}
+      handleKeyPress={() => {}}
+      setFilter={() => {}}
+      reset={() => {}}
       filter={{}}
       name="Shopify Integration"
       filters={{}}
@@ -168,8 +168,9 @@ export default function ShopifyIntegrationPage() {
             <h4 className="mb-0">Shopify Store Integration</h4>
             {!loading && (
               <span
-                className={`badge ${connected ? "bg-success" : "bg-secondary"
-                  }`}
+                className={`badge ${
+                  connected ? "bg-success" : "bg-secondary"
+                }`}
               >
                 {connected ? "Connected" : "Not Connected"}
               </span>
@@ -209,8 +210,8 @@ export default function ShopifyIntegrationPage() {
                     <div className="fw-semibold">
                       {store.last_synced_at || syncStatus?.last_synced_at
                         ? new Date(
-                          store.last_synced_at || syncStatus?.last_synced_at
-                        ).toLocaleString()
+                            store.last_synced_at || syncStatus?.last_synced_at
+                          ).toLocaleString()
                         : "Never"}
                     </div>
                   </div>
@@ -228,10 +229,11 @@ export default function ShopifyIntegrationPage() {
                     </label>
                     <div className="d-flex align-items-center gap-2">
                       <span
-                        className={`badge ${trackingStatus?.tracking_enabled
+                        className={`badge ${
+                          trackingStatus?.tracking_enabled
                             ? "bg-success"
                             : "bg-secondary"
-                          }`}
+                        }`}
                       >
                         {trackingStatus?.tracking_enabled
                           ? "Enabled"
