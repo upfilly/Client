@@ -160,6 +160,13 @@ export default function EditAffiliatePage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const plainDescription = String(form.description || "")
+      .replace(/<[^>]*>/g, "")
+      .trim();
+    if (!plainDescription) {
+      toast.error("Description is required");
+      return;
+    }
     setSaving(true);
     ApiClient.put("edit/profile", {
       id: form.id,
